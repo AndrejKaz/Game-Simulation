@@ -4,7 +4,7 @@ class Program()
 {
     public static void Main(string[] args)
     {
-        //Initilize player
+        //Initilize player: Name, Mana, Turn order, HP
         Player player = new Player("Player", 0, 0, 100);
 
         //Initilize enemy
