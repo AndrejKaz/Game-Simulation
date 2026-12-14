@@ -1,1 +1,1 @@
-Game sim
+C# application which is meant to serve as data for training an AI agent
