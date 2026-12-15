@@ -13,8 +13,11 @@ class Program()
         Card card = new Card("Fury", "None", 1, 0, 8, 0, "None",2);
 
 
+
         //Call Game class
-        var my_game = new Game();
-        //my_game.PlayGame(player, enemy);
+        // var my_game = new Game();
+        // my_game.PlayGame(player, enemy);
+        DeckManager deckManager = new DeckManager();
+        deckManager.CreateDeck();
     }
 }
