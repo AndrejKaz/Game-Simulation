@@ -7,12 +7,15 @@ public class Player
     public int player_mana { get; set; }
     public int player_order { get; set; }
     public int player_hp { get; set; }
+    //If player has a status effec then they should play cleanse card.
+    public string status_effect { get; set; }
 
-    public Player(String name, int mana, int turn_order, int hp)
+    public Player(String name, int mana, int turn_order, int hp, string effect)
     {
         player_name = name;
         player_mana = mana;
         player_order = turn_order;
         player_hp = hp;
+        status_effect = effect;
     }
 }
