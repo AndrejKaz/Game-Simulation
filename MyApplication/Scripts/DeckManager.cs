@@ -7,6 +7,8 @@ public class DeckManager
 
     //The deck consists of all cards
     public List<Card> deck = new List<Card>();
+    public List<Card> hand = new List<Card>();
+    private int deckSize = 0;
     
     //This function only runs once then the deck gets shuffled every single game for both players
     public void CreateDeck()
@@ -27,20 +29,35 @@ public class DeckManager
                 deck.Add(card);
             }
         }
-        
-        deck.ToArray();
 
-        Console.WriteLine(deck.Count);
+        deckSize = deck.Count;  
+        Console.WriteLine(deckSize);
+    }
+
+    //Random shuffle ig with type is fine for some reason couldnt get it to work with an empty array
+    public void ShuffleDeck<T>(List<T> deck)
+    {
+        for(int i = deckSize - 1; i > 0; i--)
+        {
+            Random rand = new Random(); 
+            int j = rand.Next(1, deckSize);
+            T temp = deck[i];
+            deck[i] = deck[j];
+            deck[j] = temp;
+        }        
     }
 
     public void DrawCards()
     {
-        
+        if(hand.Count == 0)
+        {
+            for(int i = 0; i <= startingHand; i++)
+            {
+                hand.Add(deck[i]);
+                deck.RemoveAt(i);
+            }
+        }
+        //Spirit draw
+        //Turn draw
     }
-
-    public void ShuffleDeck()
-    {
-        
-    }
-
 }
