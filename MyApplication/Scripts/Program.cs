@@ -15,5 +15,22 @@ class Program()
         // my_game.PlayGame(player, enemy);
         DeckManager deckManager = new DeckManager();
         deckManager.CreateDeck();
+        deckManager.ShuffleDeck(deckManager.deck);
+        deckManager.DrawCards();
+
+
+        //Shuffled cards in deck
+        // for(int i = 0; i < 50; i++)
+        // {
+        //     Console.WriteLine(deckManager.deck[i]);
+        // }
+
+        //Starting hand
+        for(int i = 0; i < 5; i++)
+        {
+            Console.WriteLine(deckManager.hand[i]);
+        }
+
+
     }
 }
