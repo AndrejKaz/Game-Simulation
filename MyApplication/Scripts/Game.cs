@@ -7,6 +7,9 @@ public class Game()
     private static int maxMana = 10;
     private int currentMana = 0;
     private int turnCounter = 1;
+
+    //Ref
+    DeckManager deckManager = new DeckManager();
     
     //Coin flip mechanic to decide the turn order
     public int TurnOrder()
@@ -18,9 +21,9 @@ public class Game()
     }    
 
     //End game after 15 turns
-    public void endGame()
+    public void EndGame()
     {
-        if(turnCounter == 15)
+        if(turnCounter == 15 )
         {
             isPlaying = false;
         }
@@ -28,6 +31,14 @@ public class Game()
         {
             turnCounter++;
         }
+    }
+
+    public void IsDead(Player player)
+    {
+        if(player.player_hp == 0)
+        {
+            isPlaying = false;
+        }    
     }
 
     //Mana generation for each turn
@@ -62,13 +73,29 @@ public class Game()
             p1.player_mana = 1;
         }
 
+        Console.WriteLine("PLAYERRRR");
+        foreach(Card card in p1.myHand)
+        {
+            Console.WriteLine(card);
+        }
+
+        Console.WriteLine("ENEMEYYYY");
+        foreach(Card card in p2.myHand)
+        {
+            Console.WriteLine(card);
+        }
+
+        //Game loop
         while (isPlaying)
         {  
             //Drawing cards and gen mana /Counts them twice
             p1.player_mana = ManaGeneration(p1);
             p2.player_mana = ManaGeneration(p2);
 
-
+            //Start game 
+             
+            
+        
             //Play cards based on turn order
                 //->No more action pass turn, opponent now plays
                 //-> Special condition
@@ -77,16 +104,21 @@ public class Game()
 
             //Debug time
             //Who am I
-            Console.WriteLine("I am " + p1.player_name + " and i go " + p1.player_order
-            + " I have " + p1.player_mana + " mana "
-            + " this is " + turnCounter + " turn "
-            );
-            Console.WriteLine("I am " + p2.player_name + " and i go " + p2.player_order
-            + " I have " + p2.player_mana + " mana "
-            + " this is " + turnCounter + " turn "
-            );
+            // Console.WriteLine("I am " + p1.player_name + " and i go " + p1.player_order
+            // + " I have " + p1.player_mana + " mana "
+            // + " this is " + turnCounter + " turn "
+            // );
+            // Console.WriteLine("I am " + p2.player_name + " and i go " + p2.player_order
+            // + " I have " + p2.player_mana + " mana "
+            // + " this is " + turnCounter + " turn "
+            // );
             
-            endGame();
+            //End game conditions
+            EndGame();
+            IsDead(p1);
+            IsDead(p2);
         }
     }
+
+    //Play cards
 }

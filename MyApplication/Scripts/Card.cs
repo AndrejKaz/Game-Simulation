@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 //Make this as a record for json use
 public record Card
 {
-    //In json add number of copies
+    //Match names with json file
     [JsonPropertyName("id")]
     public int? card_id { get; set; }
     [JsonPropertyName("type")]

@@ -1,36 +1,36 @@
 ﻿//Main class
 
+using System.Security.Cryptography.X509Certificates;
+
 class Program()
 {
     public static void Main(string[] args)
-    {
-        //Initilize player: Name, Mana, Turn order, HP
-        Player player = new Player("Player", 0, 0, 100, "None");
-        //Initilize enemy
-        Player enemy = new Player("Enemy", 0, 0, 100, "None");
+    {   
+        DeckManager deckManager = new DeckManager();
+        List<Card> deck1 = new List<Card>(deckManager.deck);
+        List<Card> deck2 = new List<Card>(deckManager.deck);
+        List<Card> hand1 = new List<Card>(deckManager.hand);
+        List<Card> hand2 = new List<Card>(deckManager.hand);
+        
+        //Create both decks for both players
+        deck1 = deckManager.CreateDeck();
+        deck2 = deckManager.CreateDeck();
 
+        //Shuffle both decks
+        deck1 = deckManager.ShuffleDeck(deck1);
+        deck2 = deckManager.ShuffleDeck(deck2);
+
+        //Draw their starting hand
+        hand1 = deckManager.StartingHand(deck1);
+        hand2 = deckManager.StartingHand(deck2);
+
+        //Initilize player: Name, Mana, Turn order, HP, their own deck
+        Player player = new Player("Player", 0, 0, 100, "None", deck1, hand1);
+        //Initilize enemy
+        Player enemy = new Player("Enemy", 0, 0, 100, "None", deck2, hand2);
 
         //Call Game class
-        // var my_game = new Game();
-        // my_game.PlayGame(player, enemy);
-        DeckManager deckManager = new DeckManager();
-        deckManager.CreateDeck();
-        deckManager.ShuffleDeck(deckManager.deck);
-        deckManager.DrawCards();
-
-
-        //Shuffled cards in deck
-        // for(int i = 0; i < 50; i++)
-        // {
-        //     Console.WriteLine(deckManager.deck[i]);
-        // }
-
-        //Starting hand
-        for(int i = 0; i < 5; i++)
-        {
-            Console.WriteLine(deckManager.hand[i]);
-        }
-
-
+        var my_game = new Game();
+        my_game.PlayGame(player, enemy);        
     }
 }

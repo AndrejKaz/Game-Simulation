@@ -3,15 +3,18 @@ using System.Text.Json;
 public class DeckManager
 {
     //Variables
-    public static int startingHand = 5;
+    private static int startingHand = 5;
 
     //The deck consists of all cards
     public List<Card> deck = new List<Card>();
+    //Cards in hand
     public List<Card> hand = new List<Card>();
     private int deckSize = 0;
+    private static readonly Random rand = new Random(); 
+       
     
     //This function only runs once then the deck gets shuffled every single game for both players
-    public void CreateDeck()
+    public List<Card> CreateDeck()
     {
         //See how to actually make the deck using json
         //Get the json data
@@ -32,32 +35,34 @@ public class DeckManager
 
         deckSize = deck.Count;  
         Console.WriteLine(deckSize);
+
+        return deck;
     }
 
     //Random shuffle ig with type is fine for some reason couldnt get it to work with an empty array
-    public void ShuffleDeck<T>(List<T> deck)
-    {
-        for(int i = deckSize - 1; i > 0; i--)
+    public List<Card> ShuffleDeck(List<Card> deck)
+    {     
+        for(int i = 0; i < deckSize; i++)
         {
-            Random rand = new Random(); 
-            int j = rand.Next(1, deckSize);
-            T temp = deck[i];
+            int j = rand.Next(0, deckSize);
+            Card temp = deck[i];
             deck[i] = deck[j];
             deck[j] = temp;
-        }        
+        }       
+
+        return deck; 
     }
 
-    public void DrawCards()
+    public List<Card> StartingHand(List<Card> deck)
     {
         if(hand.Count == 0)
         {
-            for(int i = 0; i <= startingHand; i++)
+            for(int i = 0; i < startingHand; i++)
             {
-                hand.Add(deck[i]);
-                deck.RemoveAt(i);
+                hand.Add(deck[0]);
+                deck.RemoveAt(0);
             }
         }
-        //Spirit draw
-        //Turn draw
+        return hand;
     }
 }
