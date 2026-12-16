@@ -9,10 +9,6 @@ class Program()
         //Initilize enemy
         Player enemy = new Player("Enemy", 0, 0, 100, "None");
 
-        //Card -> type, subtype, cost, util, dmg, protection, prio
-        Card card = new Card("Fury", "None", 1, 0, 8, 0, "None",2);
-
-
 
         //Call Game class
         // var my_game = new Game();
