@@ -198,19 +198,6 @@
   {
     "id": 16,
     "type": "Chaos",
-    "sub_type": "Fury/Calm",
-    "cost": 3,
-    "util": 0,
-    "damage": 10,
-    "sustain": 10,
-    "effect": "Damage/Heal",
-    "status_effect": "None",
-    "prio": 0,
-    "copies": 1
-  },
-  {
-    "id": 17,
-    "type": "Chaos",
     "sub_type": "Void/Calm",
     "cost": 2,
     "util": 2,
@@ -222,7 +209,7 @@
     "copies": 1
   },
   {
-    "id": 18,
+    "id": 17,
     "type": "Chaos",
     "sub_type": "Calm/Mind",
     "cost": 2,
@@ -235,7 +222,7 @@
     "copies": 1
   },
   {
-    "id": 19,
+    "id": 18,
     "type": "Chaos",
     "sub_type": "Fury/Spirit",
     "cost": 5,
