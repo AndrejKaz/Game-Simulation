@@ -32,6 +32,6 @@ class Program()
 
         //Call Game class
         var my_game = new Game();
-        my_game.PlayGame(player, enemy);        
+        my_game.PlayGame(player, enemy);
     }
 }

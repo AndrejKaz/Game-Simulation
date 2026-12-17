@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 
 public class Game()
 {
@@ -8,9 +9,9 @@ public class Game()
     private int currentMana = 0;
     private int turnCounter = 1;
 
-    //Ref
-    DeckManager deckManager = new DeckManager();
-    
+    //Reference
+    CardPlay actions = new CardPlay();
+  
     //Coin flip mechanic to decide the turn order
     public int TurnOrder()
     {   
@@ -73,6 +74,7 @@ public class Game()
             p1.player_mana = 1;
         }
 
+        //Check the cards in hand at the start
         Console.WriteLine("!====PLAYERRRR====!");
         foreach(Card card in p1.myHand)
         {
@@ -93,10 +95,12 @@ public class Game()
             p2.player_mana = ManaGeneration(p2);
 
             //Start game 
-             
+            
             
         
             //Play cards based on turn order
+                actions.PlayCard(p1.myHand, p1);
+
                 //->No more action pass turn, opponent now plays
                 //-> Special condition
                 //-> Who plays what?

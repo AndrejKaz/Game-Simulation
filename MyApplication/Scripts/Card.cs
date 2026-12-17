@@ -12,13 +12,13 @@ public record Card
     [JsonPropertyName("sub_type")]
     public string? card_sub_type { get; set; }
     [JsonPropertyName("cost")]
-    public int? card_cost { get; set; }
+    public int card_cost { get; set; }
     [JsonPropertyName("util")]
-    public int? card_utility { get; set; }
+    public int card_utility { get; set; }
     [JsonPropertyName("damage")]
-    public int? card_damage { get; set; }
+    public int card_damage { get; set; }
     [JsonPropertyName("sustain")]
-    public int? card_sustain { get; set; }
+    public int card_sustain { get; set; }
     [JsonPropertyName("effect")]
     public string? card_effect { get; set; }
     [JsonPropertyName("status_effect")]
