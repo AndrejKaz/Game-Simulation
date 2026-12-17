@@ -1,10 +1,22 @@
 using System;
 using System.Diagnostics;
 
+//NEED TO FIX:
+/*
+    Mana counter -> When turn gets passed total mana resets
+    Playing of cards
+        Their effects
+        Vectors
+        Randomisation for first 10% games
+        Special conditions
+        SONION :(
+*/
+
 public class Game()
 {
     //Var
     private bool isPlaying = true;
+    private bool myTurn = true;
     private static int maxMana = 10;
     public int currentMana = 0;
     private int turnCounter = 1;
@@ -58,6 +70,19 @@ public class Game()
         return currentMana;
     }
 
+    public void IsMyTurn(Player player)
+    {
+        if (myTurn)
+        {
+            ManaGeneration(player);
+            actions.PlayCard(player.myHand, player);
+        }
+        else
+        {
+            myTurn = false;
+        }
+    }
+
     public void PlayGame(Player p1, Player p2)
     {
         //Decide turn order and mana generation
@@ -75,25 +100,25 @@ public class Game()
         }
 
         //Check the cards in hand at the start
-        Console.WriteLine("!====PLAYERRRR====!");
-        foreach(Card card in p1.myHand)
-        {
-            Console.WriteLine(card);
-        }
+        // Console.WriteLine("!====PLAYERRRR====!");
+        // foreach(Card card in p1.myHand)
+        // {
+        //     Console.WriteLine(card);
+        // }
 
-        Console.WriteLine("!====ENEMEYYYY====!");
-        foreach(Card card in p2.myHand)
-        {
-            Console.WriteLine(card);
-        }
+        // Console.WriteLine("!====ENEMEYYYY====!");
+        // foreach(Card card in p2.myHand)
+        // {
+        //     Console.WriteLine(card);
+        // }
 
         //Game loop
         while (isPlaying)
         {  
             //Drawing cards and gen mana /Counts them twice
-            p1.player_mana = ManaGeneration(p1);
-            p2.player_mana = ManaGeneration(p2);
-
+            IsMyTurn(p1);
+            IsMyTurn(p2);            
+            
             //Start game 
             
             
