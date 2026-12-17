@@ -6,7 +6,10 @@ public class CardTrash()
     public void ToTrash(Card card)
     {
         player_trash.Push(card);
-        Console.WriteLine("I HAVE THIS MANY CARDS IN TRASH: " + player_trash.Count);
-    }
 
+        foreach(Card card1 in player_trash)
+        {
+            Console.WriteLine("I AM IN TRASHHH " + card1);
+        }
+    }
 }
