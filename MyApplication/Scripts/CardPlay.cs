@@ -1,27 +1,54 @@
+using System.Linq;
 
 public class CardPlay()
-{
-    Trash trashManager = new Trash();
-    
+{   
+    CardTrash cardTrash = new CardTrash();
+    List<Card> currently_played = new List<Card>();
+    List<float> storedValue = new List<float>();
+    private int card_val = 0; //Value for a single card
+    private float total_val = 0; //Total card value
+    private float max_val = 0; //Max card value
+    private bool canBePlayed = false;
+    private int index = 0;
+    private Card? chosen_card;
+
     public void PlayCard(List<Card> hand, Player player)
     {
         foreach(Card card in hand)
         {
-            //That card was played
-            trashManager.ToTrash(card);           
+            //Calculate optimal play and save it
+            OptimalCard(card);
+
+            if(storedValue.Count == hand.Count)
+            {
+                max_val = storedValue.Max();
+                index = storedValue.IndexOf(max_val);
+                chosen_card = hand[index];
+                canBePlayed = true;
+                
+            }
+
+            // -> Then play that card, add it to trash and remove it from hand
+            if(player.player_mana >= card.card_cost && canBePlayed)
+            {
+                cardTrash.ToTrash(chosen_card);
+                //This cards was played this turn -> When the turn gets passed this is empty
+                currently_played.Add(chosen_card);
+                //Remove selected card from hand 
+                hand.Remove(chosen_card);
+            }
         }
 
     }
 
-    //This gotta be through vectors this way is incorrect
-    private float OptimalPlay(Card card, Player p1, Player p2)
+    //Calculate the card every time
+    private void OptimalCard(Card card)
     {
-        int card_val = card.card_damage + card.card_sustain + card.card_utility;
-
-        //NOT THE ACTUAL FORMULA I AM ONLY USING THIS FOR TESTING
-        float played_card = (p1.player_hp/100 - p2.player_hp/100) - ((card.card_cost - card_val));
-
-        return played_card;
+        //Calculate the value of a card !!NOT THE ACTUAL FORMULA IT NEEDS TO BE BETTER!!
+        card_val = card.card_damage + card.card_sustain + card.card_utility;
+        total_val = card_val/card.card_cost;
+        //Assign it to a total_value list where i can find the max value that satisfies mana condition
+        storedValue.Add(total_val);
     }
 
 }

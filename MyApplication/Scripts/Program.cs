@@ -6,12 +6,16 @@ class Program()
 {
     public static void Main(string[] args)
     {   
+        //Deck ref
         DeckManager deckManager = new DeckManager();
         List<Card> deck1 = new List<Card>(deckManager.deck);
         List<Card> deck2 = new List<Card>(deckManager.deck);
         List<Card> hand1 = new List<Card>(deckManager.hand);
         List<Card> hand2 = new List<Card>(deckManager.hand);
-        
+
+        //Game ref
+        var my_game = new Game();
+
         //Create both decks for both players
         //If i create a new deck i add another 50 cards so ill just copy it
         deck1 = deckManager.CreateDeck();
@@ -30,8 +34,9 @@ class Program()
         //Initilize enemy
         Player enemy = new Player("Enemy", 0, 0, 100, "None", deck2, hand2);
 
+
+
         //Call Game class
-        var my_game = new Game();
         my_game.PlayGame(player, enemy);
     }
 }
