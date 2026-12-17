@@ -9,9 +9,9 @@ public class DeckManager
     public List<Card> deck = new List<Card>();
     //Cards in hand
     public List<Card> hand = new List<Card>();
-    private int deckSize = 0;
-    private static readonly Random rand = new Random(); 
-       
+    private int deckSize = 0;  
+    private static Random rand = new Random();
+         
     
     //This function only runs once then the deck gets shuffled every single game for both players
     public List<Card> CreateDeck()
@@ -53,7 +53,8 @@ public class DeckManager
         return deck; 
     }
 
-    public List<Card> StartingHand(List<Card> deck)
+    //Draw 5 cards, lol didnt add hand ref
+    public List<Card> StartingHand(List<Card> deck, List<Card> hand)
     {
         if(hand.Count == 0)
         {

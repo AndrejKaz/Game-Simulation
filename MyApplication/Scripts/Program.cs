@@ -13,16 +13,17 @@ class Program()
         List<Card> hand2 = new List<Card>(deckManager.hand);
         
         //Create both decks for both players
+        //If i create a new deck i add another 50 cards so ill just copy it
         deck1 = deckManager.CreateDeck();
         deck2 = deckManager.CreateDeck();
 
         //Shuffle both decks
-        deck1 = deckManager.ShuffleDeck(deck1);
+        deck1 = deckManager.ShuffleDeck(deck1);   
         deck2 = deckManager.ShuffleDeck(deck2);
 
         //Draw their starting hand
-        hand1 = deckManager.StartingHand(deck1);
-        hand2 = deckManager.StartingHand(deck2);
+        hand1 = deckManager.StartingHand(deck1, hand1);
+        hand2 = deckManager.StartingHand(deck2, hand2);
 
         //Initilize player: Name, Mana, Turn order, HP, their own deck
         Player player = new Player("Player", 0, 0, 100, "None", deck1, hand1);

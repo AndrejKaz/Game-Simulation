@@ -73,13 +73,13 @@ public class Game()
             p1.player_mana = 1;
         }
 
-        Console.WriteLine("PLAYERRRR");
+        Console.WriteLine("!====PLAYERRRR====!");
         foreach(Card card in p1.myHand)
         {
             Console.WriteLine(card);
         }
 
-        Console.WriteLine("ENEMEYYYY");
+        Console.WriteLine("!====ENEMEYYYY====!");
         foreach(Card card in p2.myHand)
         {
             Console.WriteLine(card);
