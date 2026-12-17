@@ -20,6 +20,7 @@ public class CardPlay()
             OptimalCard(card);
         }
 
+
         //Update the card val -> This works
         if(storedValue.Count == hand.Count)
         {   
