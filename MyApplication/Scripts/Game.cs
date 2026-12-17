@@ -6,7 +6,7 @@ public class Game()
     //Var
     private bool isPlaying = true;
     private static int maxMana = 10;
-    private int currentMana = 0;
+    public int currentMana = 0;
     private int turnCounter = 1;
 
     //Reference
@@ -99,7 +99,11 @@ public class Game()
             
         
             //Play cards based on turn order
+                //p1 Turn
                 actions.PlayCard(p1.myHand, p1);
+                Console.WriteLine("THIS MANY IN HAND: " + p1.myHand.Count);
+                //p2 turn
+
 
                 //->No more action pass turn, opponent now plays
                 //-> Special condition

@@ -34,8 +34,6 @@ public class DeckManager
         }
 
         deckSize = deck.Count;  
-        Console.WriteLine(deckSize);
-
         return deck;
     }
 
