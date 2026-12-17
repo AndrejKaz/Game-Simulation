@@ -18,27 +18,47 @@ public class CardPlay()
         {
             //Calculate optimal play and save it
             OptimalCard(card);
+        }
 
-            if(storedValue.Count == hand.Count)
+        //Update the card val -> This works
+        if(storedValue.Count == hand.Count)
+        {   
+            if(hand.Count == 0)
+            {
+                return;
+            }
+            else
             {
                 max_val = storedValue.Max();
                 index = storedValue.IndexOf(max_val);
                 chosen_card = hand[index];
-                canBePlayed = true;
-                
+                canBePlayed = true; 
             }
+        }
 
-            // -> Then play that card, add it to trash and remove it from hand
-            if(player.player_mana >= card.card_cost && canBePlayed)
+        // -> Then play that card, add it to trash and remove it from hand
+        if(player.player_mana >= chosen_card.card_cost)
+        {
+            if (canBePlayed)
             {
+                storedValue.Clear();
+
+                Console.WriteLine(canBePlayed);
+                //Update player mana
+                player.player_mana -= chosen_card.card_cost;
+
                 cardTrash.ToTrash(chosen_card);
                 //This cards was played this turn -> When the turn gets passed this is empty
                 currently_played.Add(chosen_card);
                 //Remove selected card from hand 
-                hand.Remove(chosen_card);
+                hand.Remove(chosen_card); 
             }
+            else
+            {
+                return;
+            }
+            
         }
-
     }
 
     //Calculate the card every time

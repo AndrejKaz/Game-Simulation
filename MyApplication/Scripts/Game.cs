@@ -101,7 +101,6 @@ public class Game()
             //Play cards based on turn order
                 //p1 Turn
                 actions.PlayCard(p1.myHand, p1);
-                Console.WriteLine("THIS MANY IN HAND: " + p1.myHand.Count);
                 //p2 turn
 
 
