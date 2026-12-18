@@ -29,12 +29,10 @@ class Program()
         hand1 = deckManager.StartingHand(deck1, hand1);
         hand2 = deckManager.StartingHand(deck2, hand2);
 
-        //Initilize player: Name, Mana, Turn order, HP, their own deck
-        Player player = new Player("Player", 0, 0, 100, "None", deck1, hand1);
+        //Initilize player: Name, Mana, Turn order, HP, their own deck, is it their turn?
+        Player player = new Player("Player", 0, 0, 100, "None", deck1, hand1, false);
         //Initilize enemy
-        Player enemy = new Player("Enemy", 0, 0, 100, "None", deck2, hand2);
-
-
+        Player enemy = new Player("Enemy", 0, 0, 100, "None", deck2, hand2, false);
 
         //Call Game class
         my_game.PlayGame(player, enemy);
