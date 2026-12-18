@@ -9,17 +9,19 @@ public class Player
     public int player_hp { get; set; }
     //If player has a status effec then they should play cleanse card.
     public string status_effect { get; set; }
-    public List<Card> myDeck = new List<Card>();
-    public List<Card> myHand = new List<Card>();
+    public bool my_turn { get; set; }
+    public List<Card> my_deck = new List<Card>();
+    public List<Card> my_hand = new List<Card>();
 
-    public Player(String name, int mana, int turn_order, int hp, string effect, List<Card> deck, List<Card> hand)
+    public Player(String name, int mana, int turn_order, int hp, string effect, List<Card> deck, List<Card> hand, bool turn)
     {
         player_name = name;
         player_mana = mana;
         player_order = turn_order;
         player_hp = hp;
         status_effect = effect;
-        myDeck = deck;
-        myHand = hand;
+        my_deck = deck;
+        my_hand = hand;
+        my_turn = turn;
     }
 }

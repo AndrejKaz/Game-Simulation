@@ -12,14 +12,14 @@ public class CardPlay()
     private int index = 0;
     private Card? chosen_card;
 
-    public void PlayCard(List<Card> hand, Player player)
+    public void PlayCard(List<Card> hand, Player player, Player opponent)
     {
+        //We calculate the "optimal" card to be played from those in our hand
         foreach(Card card in hand)
         {
             //Calculate optimal play and save it
             OptimalCard(card);
         }
-
 
         //Update the card val -> This works
         if(storedValue.Count == hand.Count)
@@ -47,6 +47,7 @@ public class CardPlay()
                 Console.WriteLine(canBePlayed);
                 //Update player mana
                 player.player_mana -= chosen_card.card_cost;
+                CardEffect(chosen_card, player, opponent);
 
                 cardTrash.ToTrash(chosen_card);
                 //This cards was played this turn -> When the turn gets passed this is empty
@@ -62,6 +63,34 @@ public class CardPlay()
         }
     }
 
+    //GAMEPLAY CONDITIONS WHEN YOU PLAY A CARD
+    //Son... Just go with plain numbers now to see if it works tweak it later for effects
+    public void CardEffect(Card card, Player player, Player opponent) //To which player is this card effect targeted to, but chaos breaks this
+    {
+        switch (card.card_type)
+        {
+            //Implement status effects, if it gets too big make diff functions
+            case "Fury":
+                opponent.player_hp -= card.card_damage;
+            break;
+
+            //Implement shield here
+            case "Calm":
+                player.player_hp += card.card_sustain;
+            break;
+
+            case "Mind":
+                player.player_mana += card.card_utility;
+            break;
+
+            case "Void":
+                player.player_mana += (opponent.player_mana - card.card_utility); 
+            break;
+
+            default: break;
+        }
+    }
+
     //Calculate the card every time
     private void OptimalCard(Card card)
     {
@@ -72,4 +101,13 @@ public class CardPlay()
         storedValue.Add(total_val);
     }
 
+    public bool CheckAction(Player player)
+    {
+        if(player.player_mana == 0)
+        {
+            player.my_turn = false;
+        }
+
+        return player.my_turn;
+    }
 }
