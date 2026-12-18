@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Reflection.Metadata.Ecma335;
 
 public class CardPlay()
 {   
@@ -109,5 +110,127 @@ public class CardPlay()
         }
 
         return player.my_turn;
+    }
+
+    private void FuryType(Card card, Player player)
+    {
+        if(card.card_effect == "Damage")
+        {
+            player.player_hp -= card.card_damage;
+
+            switch (card.card_status_effect)
+            {
+                /*
+                    Mark lasts for one turn or until you take dmg
+                    Use clense to remove mark.
+                */
+                case "Mark":
+                    //The opponent gets marked
+                    player.status_effect = card.card_status_effect;
+                    
+                break;
+
+                /*
+                    Opponent bleeds for 5 turns
+                    Clense removes bleed
+                */
+                case "Bleed":
+                    player.status_effect = card.card_status_effect;
+            
+                break;
+
+                /*
+                    Stun immedietly stuns the opponent skipping their next turn
+                    Clense does not work here. since ->
+                    Stun -> Skip NOW, 
+                    The player that played stun gets a free turn
+                */  
+
+                case "Stun":
+                    player.status_effect = card.card_status_effect;
+                break;
+            }
+        }
+    }
+
+    private void CalmType(Card card, Player player)
+
+    {
+        switch (card.card_effect)
+        {
+            //Healing yourself
+            case "Heal":
+                if(player.player_hp == 100)
+                {
+                    return;
+                }
+                else
+                {
+                    player.player_hp += card.card_sustain;
+                }
+            break;
+
+            //Needs fixing fir 5% opponent dmg, but ig ill need to add shield var to player, and i cant be bothered rn lol
+            case "Shield":
+                player.player_hp += card.card_sustain;
+            break; 
+
+            case "Cleanse":
+                //Clense the player if it has s.e. from the following
+                if(player.status_effect == "Mark" && player.status_effect == "Bleed")
+                {
+                    player.status_effect = "None";
+                }
+                else
+                {
+                    return;
+                }
+            break;
+
+            default: break;
+        }
+    }
+    private int MindType(Card card, Player player)
+    {
+        return player.player_mana += card.card_utility;
+    }
+
+    //Needs testing
+    private void SpiritType(Card card, Player player)
+    {
+        for(int i = 0; i < card.card_utility; i++)
+        {
+            //Add from deck to hand
+            player.my_hand.Add(player.my_deck[0]);
+            //Remove from deck
+            player.my_deck.Remove(player.my_deck[0]);
+        }
+    }
+
+    private int VoidType(Card card, Player player, Player opponent)
+    {
+        int stolenMana = card.card_utility;
+        
+        if(opponent.player_mana == 0)
+        {
+            stolenMana = 0;
+        }
+        else if(opponent.player_mana <= stolenMana){
+            opponent.player_mana -= stolenMana;
+            
+            //Min is 0
+            if(opponent.player_mana > 0)
+            {
+                opponent.player_mana = 0;
+            }
+        }
+
+        return player.player_mana += stolenMana;
+    }
+
+    //LOL
+    private void ChaosType()
+    {
+        
     }
 }
