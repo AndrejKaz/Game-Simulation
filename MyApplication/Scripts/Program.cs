@@ -36,5 +36,7 @@ class Program()
 
         //Call Game class
         my_game.PlayGame(player, enemy);
+
+        
     }
 }

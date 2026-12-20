@@ -15,7 +15,10 @@ public class CardPlay()
     private bool setMarkDmg = false;
     private int count = 0;
     private Card? chosen_card;
+    private Card? lethal_card;
+    private bool lethalPlay = false;
 
+    //Play cards based on rules
     public void PlayCard(List<Card> hand, Player player, Player opponent)
     {
         //We calculate the "optimal" card to be played from those in our hand
@@ -23,6 +26,13 @@ public class CardPlay()
         {
             //Calculate optimal play and save it
             OptimalCard(card);
+
+            //Lethal check
+            if(card.card_damage >= opponent.player_hp && player.player_mana >= card.card_cost)
+            {
+                lethalPlay = true;
+                lethal_card = card;
+            }
         }
 
         //Update the card val -> This works
@@ -34,10 +44,29 @@ public class CardPlay()
             }
             else
             {
+                //Default card which is the most "optimal" to play
                 max_val = storedValue.Max();
                 index = storedValue.IndexOf(max_val);
                 chosen_card = hand[index];
                 canBePlayed = true; 
+
+                //Clense condition first
+                if(player.status_effect == "Mark" || player.status_effect == "Bleed")
+                {
+                    Card? cleanse = CleanseEffect(player);
+                    if(cleanse != null)
+                    {
+                        chosen_card = cleanse;
+                    }
+                }
+
+                //Lethal check
+                if(lethal_card != null && lethalPlay)
+                {
+                    Console.WriteLine("YOURE DEAD");
+                    chosen_card = lethal_card;
+                }
+                
             }
         }
 
@@ -46,19 +75,23 @@ public class CardPlay()
         {
             if (canBePlayed)
             {
+                //Clear every time
                 storedValue.Clear();
-
-                Console.WriteLine(canBePlayed);
+                
                 //Update player mana
                 player.player_mana -= chosen_card.card_cost;
                 CardEffect(chosen_card, player, opponent);
 
+                //Send to trash
                 cardTrash.ToTrash(chosen_card);
+                Console.WriteLine("CARDS IN THE PLAYERS TRASH: " + cardTrash.player_trash.Count);
+
                 //This cards was played this turn -> When the turn gets passed this is empty
                 currently_played.Add(chosen_card);
                 //Remove selected card from hand 
                 hand.Remove(chosen_card); 
             }
+            else return;
         }
     }
 
@@ -252,7 +285,7 @@ public class CardPlay()
         
     }
 
-    //Check evey turn for a status effect
+    //Check evey turn for a status effect NEED TO FIX FOR STUN
     public void StatusEffect(Player player, int status_effect_count)
     {
         switch (player.status_effect)
@@ -297,5 +330,20 @@ public class CardPlay()
             default: break;
         }
 
+    }
+
+    //Cleanse condition play
+    private Card CleanseEffect(Player player)
+    {
+        foreach(Card card in player.my_hand)
+        {
+            if(card.card_effect == "Cleanse" && player.player_mana >= card.card_cost)
+            {
+                Console.WriteLine("I AM CLENSED");
+                return card;
+            }
+        }
+        
+        return null;
     }
 }

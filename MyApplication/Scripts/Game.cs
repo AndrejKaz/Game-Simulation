@@ -15,6 +15,8 @@ using System.Linq.Expressions;
 
 public class Game()
 {
+    CardTrash trash = new CardTrash();
+
     //Var
     private bool isPlaying = true;
     private static int maxMana = 10;
@@ -97,29 +99,30 @@ public class Game()
         }
 
         //Check the cards in hand at the start
-        //Console.WriteLine("!====PLAYERRRR====!");
-        // foreach(Card card in p1.my_hand)
-        // {
-        //     Console.WriteLine(card);
-        // }
+        Console.WriteLine("!====PLAYERRRR====!");
+        foreach(Card card in p1.my_hand)
+        {
+            Console.WriteLine(card);
+        }
 
-        // Console.WriteLine("!====ENEMEYYYY====!");
-        // foreach(Card card in p2.my_hand)
-        // {
-        //     Console.WriteLine(card);
-        // }
+        Console.WriteLine("!====ENEMEYYYY====!");
+        foreach(Card card in p2.my_hand)
+        {
+            Console.WriteLine(card);
+        }
 
         //Game loop
         while (isPlaying)
         {
         
-        //I think stun does not work
-        if(p1.status_effect == "Stun")
+            //I think stun does not work
+            if(p1.status_effect == "Stun")
             {
                 Console.WriteLine("p1 WAS STUNNED");
                 p1.my_turn = false;
             }
-        if(p2.status_effect == "STUN")
+            
+            if(p2.status_effect == "Stun")
             {
                 Console.WriteLine("p2 WAS STUNNED");
                 p2.my_turn = false;
@@ -128,6 +131,8 @@ public class Game()
             //Start game 
             if(p1.my_turn)
             {   
+                Console.WriteLine("P1 CARDS IN HAND AT START OF TURN: " + p1.my_hand.Count);
+
                 //Skip the first draw for the turn
                 if(drawForTurn == true && turnCounter > 0)
                 {
@@ -150,6 +155,10 @@ public class Game()
                     drawForTurn = true;
                     p2.my_turn = true; //Pass the next turn after checking for no more actions
                 }
+
+                
+                Console.WriteLine("P1 CARDS IN HAND AT END OF TURN: " + p1.my_hand.Count);
+
             }
             else
             {
@@ -183,6 +192,7 @@ public class Game()
             Console.WriteLine("PLAYE 2 HP: " + p2.player_hp);
             IsDead(p1);
             IsDead(p2);
-        }
+        
+        }    
     }
 }
