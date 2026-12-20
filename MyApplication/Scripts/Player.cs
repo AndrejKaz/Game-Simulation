@@ -6,7 +6,7 @@ public class Player
     public string player_name { get; private set; }
     public int player_mana { get; set; }
     public int player_order { get; set; }
-    public int player_hp { get; set; }
+    public float player_hp { get; set; }
     //If player has a status effec then they should play cleanse card.
     public string status_effect { get; set; }
     public bool my_turn { get; set; }

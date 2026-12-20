@@ -19,14 +19,15 @@ public class Game()
     private bool isPlaying = true;
     private static int maxMana = 10;
     public int currentMana = 0;
-    private int turnCounter = 0;
+    public int turnCounter = 0;
     private int maxTurns = 30;
+    private bool drawForTurn = false;
 
     //Reference
     CardPlay actions = new CardPlay();
   
     //Coin flip mechanic to decide the turn order
-    public int TurnOrder()
+    private int TurnOrder()
     {   
         Random rnd = new Random();
         int coin_flip = rnd.Next(1,3);
@@ -35,7 +36,7 @@ public class Game()
     }    
 
     //End game after 30 turns in total
-    public bool EndGame()
+    private bool EndGame()
     {
         if(turnCounter == maxTurns)
         {
@@ -44,10 +45,18 @@ public class Game()
 
         return isPlaying;
     }
-
-    public void IsDead(Player player)
+    
+    //Draw for turn -> Can use for spirit draw
+    public void DrawCards(Player player)
     {
-        if(player.player_hp == 0)
+        player.my_hand.Add(player.my_deck[0]);
+        player.my_deck.Remove(player.my_deck[0]);
+    }
+
+    //Check if one of the players is dead
+    private void IsDead(Player player)
+    {
+        if(player.player_hp <= 0)
         {
             isPlaying = false;
         }    
@@ -88,7 +97,7 @@ public class Game()
         }
 
         //Check the cards in hand at the start
-        // Console.WriteLine("!====PLAYERRRR====!");
+        //Console.WriteLine("!====PLAYERRRR====!");
         // foreach(Card card in p1.my_hand)
         // {
         //     Console.WriteLine(card);
@@ -103,15 +112,32 @@ public class Game()
         //Game loop
         while (isPlaying)
         {
-            //Drawing cards and gen mana /Counts them twice
+        
+        //I think stun does not work
+        if(p1.status_effect == "Stun")
+            {
+                Console.WriteLine("p1 WAS STUNNED");
+                p1.my_turn = false;
+            }
+        if(p2.status_effect == "STUN")
+            {
+                Console.WriteLine("p2 WAS STUNNED");
+                p2.my_turn = false;
+            }
 
             //Start game 
             if(p1.my_turn)
             {   
+                //Skip the first draw for the turn
+                if(drawForTurn == true && turnCounter > 0)
+                {
+                   DrawCards(p1); 
+                }
+
                 turnCounter++;
+
                 //Mana gain
                 p1.player_mana = ManaGeneration(p1);
-                
 
                 //Cards in hand, player that plays cards, opponent
                 actions.PlayCard(p1.my_hand, p1, p2);
@@ -121,11 +147,18 @@ public class Game()
 
                 if(p1.my_turn == false)
                 {
+                    drawForTurn = true;
                     p2.my_turn = true; //Pass the next turn after checking for no more actions
                 }
             }
             else
             {
+                //Skip the first draw for the turn
+                if(drawForTurn == true && turnCounter > 0)
+                {
+                   DrawCards(p2); 
+                }
+
                 turnCounter++;
                 //Mana gain
                 p2.player_mana = ManaGeneration(p2);
@@ -138,6 +171,7 @@ public class Game()
 
                 if(p2.my_turn == false)
                 {
+                    drawForTurn = true;
                     p1.my_turn = true; //Pass the next turn after checking for no more actions
                 }
             }
@@ -151,6 +185,4 @@ public class Game()
             IsDead(p2);
         }
     }
-
-    //Play cards
 }
