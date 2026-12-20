@@ -6,6 +6,5 @@ public class CardTrash()
     public void ToTrash(Card card)
     {
         player_trash.Push(card);
-
     }
 }
