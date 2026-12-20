@@ -1,3 +1,4 @@
+using System.Formats.Tar;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
 
@@ -11,6 +12,8 @@ public class CardPlay()
     private float max_val = 0; //Max card value
     private bool canBePlayed = false;
     private int index = 0;
+    private bool setMarkDmg = false;
+    private int count = 0;
     private Card? chosen_card;
 
     public void PlayCard(List<Card> hand, Player player, Player opponent)
@@ -56,11 +59,6 @@ public class CardPlay()
                 //Remove selected card from hand 
                 hand.Remove(chosen_card); 
             }
-            else
-            {
-                return;
-            }
-            
         }
     }
 
@@ -72,20 +70,28 @@ public class CardPlay()
         {
             //Implement status effects, if it gets too big make diff functions
             case "Fury":
-                opponent.player_hp -= card.card_damage;
+                FuryType(card, opponent);
             break;
 
             //Implement shield here
             case "Calm":
-                player.player_hp += card.card_sustain;
+                CalmType(card, player);
             break;
 
             case "Mind":
-                player.player_mana += card.card_utility;
+                MindType(card, player);
+            break;
+
+            case "Spirit":
+                SpiritType(card, player);
             break;
 
             case "Void":
-                player.player_mana += (opponent.player_mana - card.card_utility); 
+                VoidType(card, player, opponent);
+            break;
+
+            case "Chaos":
+                //XD BRO XD BRO
             break;
 
             default: break;
@@ -102,6 +108,7 @@ public class CardPlay()
         storedValue.Add(total_val);
     }
 
+    //If the player mana is 0 then pass turn, update for all card costs if they are > than the player mana cost
     public bool CheckAction(Player player)
     {
         if(player.player_mana == 0)
@@ -118,6 +125,14 @@ public class CardPlay()
         {
             player.player_hp -= card.card_damage;
 
+            if (setMarkDmg)
+            {
+                //Additional dmg
+                player.player_hp -= card.card_damage;
+            }
+            
+            //These are the effects that are applied when the card is being played
+            //Later i need to check whihc status effects effect the player
             switch (card.card_status_effect)
             {
                 /*
@@ -127,7 +142,7 @@ public class CardPlay()
                 case "Mark":
                     //The opponent gets marked
                     player.status_effect = card.card_status_effect;
-                    
+                    StatusEffect(player, 4);
                 break;
 
                 /*
@@ -135,8 +150,9 @@ public class CardPlay()
                     Clense removes bleed
                 */
                 case "Bleed":
+                    //Opponent gets bleed
                     player.status_effect = card.card_status_effect;
-            
+                    StatusEffect(player, 10);
                 break;
 
                 /*
@@ -146,9 +162,11 @@ public class CardPlay()
                     The player that played stun gets a free turn
                 */  
 
-                case "Stun":
-                    player.status_effect = card.card_status_effect;
-                break;
+                // case "Stun":
+                //     //Opponent gets stunned
+                //     player.status_effect = card.card_status_effect;
+                //     StatusEffect(player, 0);
+                // break;
             }
         }
     }
@@ -160,14 +178,14 @@ public class CardPlay()
         {
             //Healing yourself
             case "Heal":
-                if(player.player_hp == 100)
+                //DONT PLAY HEAL CARDS ON 100 HP
+                player.player_hp += card.card_sustain;
+                
+                if(player.player_hp >= 100)
                 {
-                    return;
+                    player.player_hp = 100;
                 }
-                else
-                {
-                    player.player_hp += card.card_sustain;
-                }
+
             break;
 
             //Needs fixing fir 5% opponent dmg, but ig ill need to add shield var to player, and i cant be bothered rn lol
@@ -177,7 +195,7 @@ public class CardPlay()
 
             case "Cleanse":
                 //Clense the player if it has s.e. from the following
-                if(player.status_effect == "Mark" && player.status_effect == "Bleed")
+                if(player.status_effect == "Mark" || player.status_effect == "Bleed")
                 {
                     player.status_effect = "None";
                 }
@@ -232,5 +250,52 @@ public class CardPlay()
     private void ChaosType()
     {
         
+    }
+
+    //Check evey turn for a status effect
+    public void StatusEffect(Player player, int status_effect_count)
+    {
+        switch (player.status_effect)
+        {
+            case "Mark":
+                if(count <= status_effect_count)
+                {
+                    count++;
+                    Console.WriteLine("You have been marked");
+                    setMarkDmg = true;
+                }
+                else
+                {
+                    player.status_effect = "None";
+                    setMarkDmg = false;
+                    count = 0;
+                }
+            break; 
+
+            case "Bleed":
+                //5% dmg over time
+                float bleed_dmg = player.player_hp / 20;
+
+                Console.WriteLine("YOU ARE BLEEDING");
+                
+                //Over the next 5 turns bleed the player that has "Bleed" on them
+                if(count <= status_effect_count)
+                {
+                    player.player_hp -= bleed_dmg;
+                    count++;
+                }
+                else
+                {
+                    count = 0;
+                    player.status_effect = "None";
+                }
+            break;
+
+            // case "Stun":
+            //     player.my_turn = false;
+            // break;
+            default: break;
+        }
+
     }
 }
