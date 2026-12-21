@@ -11,6 +11,7 @@ using System.Linq.Expressions;
         Randomisation for first 10% games
         Special conditions -> Mostly done
         SONION :)
+        MANA GEN AND TURN COUNTER PROBLEM
 */
 
 public class Game()
@@ -19,9 +20,10 @@ public class Game()
     private bool isPlaying = true;
     private static int maxMana = 10;
     public int currentMana = 0;
-    public int turnCounter = 0;
+    public int turnCounter = 1;
     private int maxTurns = 30;
     private bool drawForTurn = false;
+    private bool manaGenerated = false;
 
     //Reference
     CardPlay actions = new CardPlay();
@@ -65,16 +67,14 @@ public class Game()
     //Mana generation for each turn !NEEDS UPDATE!
     private int ManaGeneration(Player player)
     {
-        //Gen 1 mana per turn
-        if(turnCounter < 10)
-        {
-            currentMana = player.player_mana + 1;
-        }
-        else
+        currentMana = player.player_mana + 1;
+
+        if(currentMana > maxMana)
         {
             currentMana = maxMana;
-        }        
+        }
 
+        player.player_mana = currentMana;
         return currentMana;
     }
 
@@ -96,116 +96,112 @@ public class Game()
             p1.player_mana = 1;
         }
 
-        //Check the cards in hand at the start
+        // //Check the cards in hand at the start
         Console.WriteLine("!====PLAYERRRR====!");
         foreach(Card card in p1.my_hand)
-        {
-            Console.WriteLine(card);
-        }
+                {
+                    Console.WriteLine(
+                        "Card type: " + card.card_type +
+                        " card cost: " + card.card_cost +
+                        " card dmg: " + card.card_damage +
+                        " card util: " + card.card_utility +
+                        " card sus: " + card.card_sustain +
+                        " card s_e: " + card.card_status_effect
+                    );
+                }
 
         Console.WriteLine("!====ENEMEYYYY====!");
         foreach(Card card in p2.my_hand)
-        {
-            Console.WriteLine(card);
-        }
+                {
+                    Console.WriteLine(
+                        "Card type: " + card.card_type +
+                        " card cost: " + card.card_cost +
+                        " card dmg: " + card.card_damage +
+                        " card util: " + card.card_utility +
+                        " card sus: " + card.card_sustain +
+                        " card s_e: " + card.card_status_effect
+                    );
+                }
 
         Console.WriteLine("!!!===GAME===!!!");
         //Game loop
         while (isPlaying)
         {
-
-            //I SURE stun does not work
-            // if(p1.status_effect == "Stun")
-            // {
-            //     Console.WriteLine("p1 WAS STUNNED");
-            //     p1.my_turn = false;
-            // }
-
-            // if(p2.status_effect == "Stun")
-            // {
-            //     Console.WriteLine("p2 WAS STUNNED");
-            //     p2.my_turn = false;
-            // }
-
-           
-
-            //Start game 
-            if(p1.my_turn)
-            {   
-                Console.WriteLine("!====PLAYERRRR====!");
-                Console.WriteLine("P1 CARDS IN HAND AT START OF TURN: " + p1.my_hand.Count);
-                Console.WriteLine("I GO: " + p1.player_order);
-
-                //Skip the first draw for the turn
-                if(drawForTurn == true && turnCounter > 0)
+            if (p1.my_turn)
+            {
+                Console.WriteLine("PLAYER");
+                //Start phase
+                if(manaGenerated == false)
                 {
-                   DrawCards(p1); 
+                    p1.player_mana = ManaGeneration(p1);
+                    manaGenerated = true;
                 }
 
-                turnCounter++;
+                Console.WriteLine("CURRENT PLAYER 1 MANA: " + p1.player_mana);
 
-                //Mana gain
-                p1.player_mana = ManaGeneration(p1);
-                
-                Console.WriteLine("P1 MANA AT THE START OF TURN: " + p1.player_mana);
-
-                //Cards in hand, player that plays cards, opponent
-                actions.PlayCard(p1.my_hand, p1, p2);
-                
-                //See if you have more actions to do if not pass turn
-                actions.CheckAction(p1); 
-
-                if(p1.my_turn == false)
+                if (drawForTurn)
                 {
+                    DrawCards(p1);
+                }
+
+                //Main phase
+                if (actions.CheckAction(p1))
+                {
+                    actions.PlayCard(p1.my_hand, p1, p2);
+                    IsDead(p2);
+                }
+                else //End phase
+                {
+                    p1.my_turn = false;
                     drawForTurn = true;
-                    p2.my_turn = true; //Pass the next turn after checking for no more actions
+                    manaGenerated = false;
+                    Console.WriteLine("TURN COUNTER BEFORE PASS: " + turnCounter);
+                    turnCounter++;
+                    Console.WriteLine("TURN COUNTER AFTER PASS: " + turnCounter);
+                    Console.WriteLine("NUM OF CARDS IN HAND: " + p1.my_hand.Count);
+                    p2.my_turn = true;
                 }
-                Console.WriteLine("P1 MANA AT THE END OF TURN: " + p1.player_mana);
-                Console.WriteLine("P1 CARDS IN HAND AT END OF TURN: " + p1.my_hand.Count);
             }
             else
             {
-                Console.WriteLine("!====ENEMEYYYY====!");
-                Console.WriteLine("P2 CARDS IN HAND AT START OF TURN: " + p2.my_hand.Count);
-                Console.WriteLine("I GO: " + p2.player_order);
-
-                //Skip the first draw for the turn
-                if(drawForTurn == true && turnCounter > 0)
+                Console.WriteLine("ENEMY");
+                //Start phase
+                if(manaGenerated == false)
                 {
-                   DrawCards(p2); 
+                    p2.player_mana = ManaGeneration(p2);
+                    manaGenerated = true;
                 }
 
-                turnCounter++;
-                //Mana gain
-                p2.player_mana = ManaGeneration(p2);
+                Console.WriteLine("CURRENT PLAYER 2 MANA: " + p2.player_mana);
 
-                Console.WriteLine("P2 MANA AT THE START OF TURN: " + p2.player_mana);
-
-                //Cards in hand, player that plays cards, opponent
-                actions.PlayCard(p2.my_hand, p2, p1);
-
-                //See if you have more actions to do if not pass turn
-                actions.CheckAction(p2); 
-
-                if(p2.my_turn == false)
+                if (drawForTurn)
                 {
+                    DrawCards(p2);
+                }
+
+                //Main phase
+                if (actions.CheckAction(p2))
+                {
+                    actions.PlayCard(p2.my_hand, p2, p1);
+                    IsDead(p1);
+                }
+                else //End phase
+                {
+                    p2.my_turn = false;
                     drawForTurn = true;
-                    p1.my_turn = true; //Pass the next turn after checking for no more actions
+                    manaGenerated = false;
+                    Console.WriteLine("TURN COUNTER BEFORE PASS: " + turnCounter);
+                    turnCounter++;
+                    Console.WriteLine("TURN COUNTER AFTER PASS: " + turnCounter);
+                    Console.WriteLine("NUM OF CARDS IN HAND: " + p2.my_hand.Count);
+                    p1.my_turn = true;
                 }
-
-                Console.WriteLine("P2 MANA AT THE END OF TURN: " + p2.player_mana);
-                Console.WriteLine("P2 CARDS IN HAND AT END OF TURN: " + p2.my_hand.Count);
-
             }
             
             //End game conditions
             EndGame();
-            Console.WriteLine("TURN COUNTER: " + turnCounter);
             Console.WriteLine("PLAYE 1 HP: " + p1.player_hp);
             Console.WriteLine("PLAYE 2 HP: " + p2.player_hp);
-            IsDead(p1);
-            IsDead(p2);
-        
         }    
     }
 }
