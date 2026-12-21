@@ -6,17 +6,15 @@ using System.Linq.Expressions;
 /*
     Mana counter -> When turn gets passed total mana resets
     Playing of cards
-        Their effects
+        Their effects -> Mostly done
         Vectors
         Randomisation for first 10% games
-        Special conditions
-        SONION :(
+        Special conditions -> Mostly done
+        SONION :)
 */
 
 public class Game()
 {
-    CardTrash trash = new CardTrash();
-
     //Var
     private bool isPlaying = true;
     private static int maxMana = 10;
@@ -111,27 +109,32 @@ public class Game()
             Console.WriteLine(card);
         }
 
+        Console.WriteLine("!!!===GAME===!!!");
         //Game loop
         while (isPlaying)
         {
-        
-            //I think stun does not work
-            if(p1.status_effect == "Stun")
-            {
-                Console.WriteLine("p1 WAS STUNNED");
-                p1.my_turn = false;
-            }
-            
-            if(p2.status_effect == "Stun")
-            {
-                Console.WriteLine("p2 WAS STUNNED");
-                p2.my_turn = false;
-            }
+
+            //I SURE stun does not work
+            // if(p1.status_effect == "Stun")
+            // {
+            //     Console.WriteLine("p1 WAS STUNNED");
+            //     p1.my_turn = false;
+            // }
+
+            // if(p2.status_effect == "Stun")
+            // {
+            //     Console.WriteLine("p2 WAS STUNNED");
+            //     p2.my_turn = false;
+            // }
+
+           
 
             //Start game 
             if(p1.my_turn)
             {   
+                Console.WriteLine("!====PLAYERRRR====!");
                 Console.WriteLine("P1 CARDS IN HAND AT START OF TURN: " + p1.my_hand.Count);
+                Console.WriteLine("I GO: " + p1.player_order);
 
                 //Skip the first draw for the turn
                 if(drawForTurn == true && turnCounter > 0)
@@ -143,6 +146,8 @@ public class Game()
 
                 //Mana gain
                 p1.player_mana = ManaGeneration(p1);
+                
+                Console.WriteLine("P1 MANA AT THE START OF TURN: " + p1.player_mana);
 
                 //Cards in hand, player that plays cards, opponent
                 actions.PlayCard(p1.my_hand, p1, p2);
@@ -155,13 +160,15 @@ public class Game()
                     drawForTurn = true;
                     p2.my_turn = true; //Pass the next turn after checking for no more actions
                 }
-
-                
+                Console.WriteLine("P1 MANA AT THE END OF TURN: " + p1.player_mana);
                 Console.WriteLine("P1 CARDS IN HAND AT END OF TURN: " + p1.my_hand.Count);
-
             }
             else
             {
+                Console.WriteLine("!====ENEMEYYYY====!");
+                Console.WriteLine("P2 CARDS IN HAND AT START OF TURN: " + p2.my_hand.Count);
+                Console.WriteLine("I GO: " + p2.player_order);
+
                 //Skip the first draw for the turn
                 if(drawForTurn == true && turnCounter > 0)
                 {
@@ -172,9 +179,11 @@ public class Game()
                 //Mana gain
                 p2.player_mana = ManaGeneration(p2);
 
+                Console.WriteLine("P2 MANA AT THE START OF TURN: " + p2.player_mana);
+
                 //Cards in hand, player that plays cards, opponent
                 actions.PlayCard(p2.my_hand, p2, p1);
-                
+
                 //See if you have more actions to do if not pass turn
                 actions.CheckAction(p2); 
 
@@ -183,6 +192,10 @@ public class Game()
                     drawForTurn = true;
                     p1.my_turn = true; //Pass the next turn after checking for no more actions
                 }
+
+                Console.WriteLine("P2 MANA AT THE END OF TURN: " + p2.player_mana);
+                Console.WriteLine("P2 CARDS IN HAND AT END OF TURN: " + p2.my_hand.Count);
+
             }
             
             //End game conditions
