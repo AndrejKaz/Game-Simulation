@@ -4,8 +4,8 @@ using System.Reflection.Metadata.Ecma335;
 
 public class CardPlay()
 {   
-    CardTrash cardTrash = new CardTrash();
-    List<Card> currently_played = new List<Card>();
+    public CardTrash cardTrash = new CardTrash();
+    public List<Card> currently_played = new List<Card>();
     List<float> storedValue = new List<float>();
     private int card_val = 0; //Value for a single card
     private float total_val = 0; //Total card value
@@ -79,7 +79,16 @@ public class CardPlay()
                 storedValue.Clear();
                 
                 //Update player mana
-                player.player_mana -= chosen_card.card_cost;
+                
+                if(chosen_card.card_type == "Mind")
+                {
+                    player.player_mana = player.player_mana;
+                }
+                else
+                {
+                    player.player_mana -= chosen_card.card_cost;
+                }
+
                 CardEffect(chosen_card, player, opponent);
 
                 //Send to trash
