@@ -4,6 +4,8 @@ using System.Reflection.Metadata.Ecma335;
 
 public class CardPlay()
 {   
+    //PLAY CARD INFINETE LOOP
+
     public CardTrash cardTrash = new CardTrash();
     public List<Card> currently_played = new List<Card>();
     List<float> storedValue = new List<float>();
@@ -21,11 +23,19 @@ public class CardPlay()
     //Play cards based on rules
     public void PlayCard(List<Card> hand, Player player, Player opponent)
     {
+        //Clear every time
+        storedValue.Clear();
+        canBePlayed = false;
+        chosen_card = null;     
+        lethal_card = null;       
+        lethalPlay = false;       
+        max_val = 0f;
+
         //We calculate the "optimal" card to be played from those in our hand
         foreach(Card card in hand)
         {
             //Calculate optimal play and save it
-            OptimalCard(card);
+            OptimalCard(card, player);
 
             //Lethal check
             if(card.card_damage >= opponent.player_hp && player.player_mana >= card.card_cost)
@@ -56,6 +66,7 @@ public class CardPlay()
                     Card? cleanse = CleanseEffect(player);
                     if(cleanse != null)
                     {
+                        Console.WriteLine("I AM CLEANSED");
                         chosen_card = cleanse;
                     }
                 }
@@ -74,29 +85,18 @@ public class CardPlay()
         if(player.player_mana >= chosen_card.card_cost)
         {
             if (canBePlayed)
-            {
-                //Clear every time
-                storedValue.Clear();
-                
+            {        
                 //Update player mana
-                
-                if(chosen_card.card_type == "Mind")
-                {
-                    player.player_mana = player.player_mana;
-                }
-                else
-                {
-                    player.player_mana -= chosen_card.card_cost;
-                }
 
                 CardEffect(chosen_card, player, opponent);
 
                 //Send to trash
                 cardTrash.ToTrash(chosen_card);
-                Console.WriteLine("CARDS IN THE PLAYERS TRASH: " + cardTrash.player_trash.Count);
 
                 //This cards was played this turn -> When the turn gets passed this is empty
                 currently_played.Add(chosen_card);
+                Console.WriteLine("Current card thats being played: " + currently_played[^1]);
+
                 //Remove selected card from hand 
                 hand.Remove(chosen_card); 
             }
@@ -133,7 +133,7 @@ public class CardPlay()
             break;
 
             case "Chaos":
-                //XD BRO XD BRO
+                ChaosType(card, player, opponent);
             break;
 
             default: break;
@@ -141,8 +141,14 @@ public class CardPlay()
     }
 
     //Calculate the card every time
-    private void OptimalCard(Card card)
+    private void OptimalCard(Card card, Player player)
     {
+        if(card.card_cost > player.player_mana)
+        {
+            storedValue.Add(-1f);   
+            return;
+        }
+
         //Calculate the value of a card !!NOT THE ACTUAL FORMULA IT NEEDS TO BE BETTER!!
         card_val = card.card_damage + card.card_sustain + card.card_utility;
         total_val = card_val/card.card_cost;
@@ -153,7 +159,9 @@ public class CardPlay()
     //If the player mana is 0 then pass turn, update for all card costs if they are > than the player mana cost
     public bool CheckAction(Player player)
     {
-        if(player.player_mana == 0)
+        bool playCard = player.my_hand.Any(card => card.card_cost <= player.player_mana);
+
+        if(playCard == false)
         {
             player.my_turn = false;
         }
@@ -289,9 +297,22 @@ public class CardPlay()
     }
 
     //LOL
-    private void ChaosType()
+    private void ChaosType(Card card, Player player, Player opponent)
     {
-        
+        string[] parts = card.card_sub_type.Split('/');
+
+        foreach (string sub in parts)
+        {
+            switch (sub)
+            {
+                case "Fury":  FuryType(card, opponent);  break;
+                case "Calm":  CalmType(card, player);    break;
+                case "Mind":  MindType(card, player);    break;
+                case "Spirit":SpiritType(card, player);  break;
+                case "Void":  VoidType(card, player, opponent); break;
+                default: break;
+            }
+        }
     }
 
     //Check evey turn for a status effect NEED TO FIX FOR STUN
