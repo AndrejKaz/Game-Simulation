@@ -159,6 +159,7 @@ public class Game()
                     turnCounter++;
                     Console.WriteLine("TURN COUNTER AFTER PASS: " + turnCounter);
                     Console.WriteLine("NUM OF CARDS IN HAND: " + p1.my_hand.Count);
+                    p1.p_player_hp = p1.player_hp;
                     p2.my_turn = true;
                 }
             }
@@ -194,6 +195,7 @@ public class Game()
                     turnCounter++;
                     Console.WriteLine("TURN COUNTER AFTER PASS: " + turnCounter);
                     Console.WriteLine("NUM OF CARDS IN HAND: " + p2.my_hand.Count);
+                    p2.p_player_hp = p2.player_hp;
                     p1.my_turn = true;
                 }
             }
