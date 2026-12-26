@@ -24,5 +24,6 @@ public class Player
         my_deck = deck;
         my_hand = hand;
         my_turn = turn;
+        p_player_hp = 100; //Def val 
     }
 }

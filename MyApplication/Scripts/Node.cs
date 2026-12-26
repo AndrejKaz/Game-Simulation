@@ -1,9 +1,10 @@
 
 //Class to calc the leaf val 
-public class Node()
+public class Node
 {
     //Var for tree
-
+    public List<Node> Children = new List<Node>();
+    
     //Var for leaf node
     private float cardVal1 = 0;
     private float cardVal2 = 0;
@@ -25,6 +26,8 @@ public class Node()
     //Get val for entire hand
     private float HandVal(Player player)
     {
+        cardSum = 0;
+
         foreach(Card card in player.my_hand)
         {
             cardSum += CardValue(card, player);
@@ -40,7 +43,7 @@ public class Node()
 
     private float CalcMana(Player player)
     {
-        return player.player_mana/10;
+        return player.player_mana/10f;
     }
 
     //Node val
@@ -50,4 +53,5 @@ public class Node()
 
         return leafValue;
     }
+
 }
