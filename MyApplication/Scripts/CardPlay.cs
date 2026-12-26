@@ -4,7 +4,9 @@ using System.Reflection.Metadata.Ecma335;
 
 public class CardPlay()
 {   
-    //PLAY CARD INFINETE LOOP
+    /*
+        Stun card eff
+    */
 
     public CardTrash cardTrash = new CardTrash();
     public List<Card> currently_played = new List<Card>();
