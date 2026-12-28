@@ -21,9 +21,24 @@ public class Game()
     public int turnCounter = 1;
     private bool drawForTurn = false;
     private bool manaGenerated = false;
+    private int maxTurns = 200;
+
     //Reference
     CardPlay actions = new CardPlay();
-  
+    //player hp, opponent hp, player mana, opponent mana, max mana, player hand, player trash, currently played cards
+    Vectors vectors = new Vectors(0, 0, 0, 0, 0, null, null, null);
+    StoreGames storeGames = new StoreGames();
+
+    private bool EndGame()
+    {
+        if(turnCounter > maxTurns)
+        {
+            isPlaying = false;
+        }
+        
+        return isPlaying;
+    }
+
     //Coin flip mechanic to decide the turn order
     private int TurnOrder()
     {   
@@ -120,40 +135,11 @@ public class Game()
             p1.player_mana = 1;
         }
 
-        //Check the cards in hand at the start
-        Console.WriteLine("!====PLAYERRRR====!");
-        foreach(Card card in p1.my_hand)
-                {
-                    Console.WriteLine(
-                        "Card type: " + card.card_type +
-                        " card cost: " + card.card_cost +
-                        " card dmg: " + card.card_damage +
-                        " card util: " + card.card_utility +
-                        " card sus: " + card.card_sustain +
-                        " card s_e: " + card.card_status_effect
-                    );
-                }
-
-        Console.WriteLine("!====ENEMEYYYY====!");
-        foreach(Card card in p2.my_hand)
-                {
-                    Console.WriteLine(
-                        "Card type: " + card.card_type +
-                        " card cost: " + card.card_cost +
-                        " card dmg: " + card.card_damage +
-                        " card util: " + card.card_utility +
-                        " card sus: " + card.card_sustain +
-                        " card s_e: " + card.card_status_effect
-                    );
-                }
-
-        Console.WriteLine("!!!===GAME===!!!");
         //Game loop
         while (isPlaying)
         {
             if (p1.my_turn)
             {
-                Console.WriteLine("PLAYER");
                 //Start phase
                 if(manaGenerated == false)
                 {
@@ -161,7 +147,6 @@ public class Game()
                     manaGenerated = true;
                 }
 
-                Console.WriteLine("CURRENT PLAYER 1 MANA: " + p1.player_mana);
 
                 if(p1.my_deck.Count == 0)
                 {
@@ -177,6 +162,16 @@ public class Game()
                 if (actions.CheckAction(p1))
                 {
                     actions.PlayCard(p1.my_hand, p1, p2);
+                    
+                    //Store vector after each card that is being played
+                    vectors.playerHp = p1.player_hp;
+                    vectors.opponentHp = p2.player_hp;
+                    vectors.playerMana = p1.player_mana;
+                    vectors.opponentMana = p2.player_mana;
+                    vectors.playerHand = p1.my_hand;
+                    vectors.playerTrash = p1.my_trash;
+                    vectors.currentlyPlayed = actions.currently_played;
+
                     IsDead(p2);
                 }
                 else //End phase
@@ -184,18 +179,14 @@ public class Game()
                     p1.my_turn = false;
                     drawForTurn = true;
                     manaGenerated = false;
-                    Console.WriteLine("TURN COUNTER BEFORE PASS: " + turnCounter);
                     turnCounter++;
-                    Console.WriteLine("TURN COUNTER AFTER PASS: " + turnCounter);
                     TrashHand(p1, p2);
-                    Console.WriteLine("NUM OF CARDS IN HAND: " + p1.my_hand.Count);
                     p1.p_player_hp = p1.player_hp;
                     p2.my_turn = true;
                 }
             }
             else
             {
-                Console.WriteLine("ENEMY");
                 //Start phase
                 if(manaGenerated == false)
                 {
@@ -203,7 +194,6 @@ public class Game()
                     manaGenerated = true;
                 }
 
-                Console.WriteLine("CURRENT PLAYER 2 MANA: " + p2.player_mana);
 
                 if(p2.my_deck.Count == 0)
                 {
@@ -219,6 +209,16 @@ public class Game()
                 if (actions.CheckAction(p2))
                 {
                     actions.PlayCard(p2.my_hand, p2, p1);
+                    
+                    //Store vector val
+                    vectors.playerHp = p1.player_hp;
+                    vectors.opponentHp = p2.player_hp;
+                    vectors.playerMana = p1.player_mana;
+                    vectors.opponentMana = p2.player_mana;
+                    vectors.playerHand = p1.my_hand;
+                    vectors.playerTrash = p1.my_trash;
+                    vectors.currentlyPlayed = actions.currently_played;
+
                     IsDead(p1);
                 }
                 else //End phase
@@ -226,21 +226,28 @@ public class Game()
                     p2.my_turn = false;
                     drawForTurn = true;
                     manaGenerated = false;
-                    Console.WriteLine("TURN COUNTER BEFORE PASS: " + turnCounter);
                     turnCounter++;
-                    Console.WriteLine("TURN COUNTER AFTER PASS: " + turnCounter);
                     TrashHand(p2, p1);
-                    Console.WriteLine("NUM OF CARDS IN HAND: " + p2.my_hand.Count);
                     p2.p_player_hp = p2.player_hp;
                     p1.my_turn = true;
                 }
             }
-            
-            //End game conditions
-            Console.WriteLine("PLAYER 1 DECK SIZE: " + p1.my_deck.Count);
-            Console.WriteLine("PLAYE 1 HP: " + p1.player_hp);
-            Console.WriteLine("PLAYER 2 DECK SIZE: " + p2.my_deck.Count);
-            Console.WriteLine("PLAYE 2 HP: " + p2.player_hp);
+
+            //End game conditions (extreme case)
+            if (EndGame())
+            {
+                storeGames.store.Add(vectors);
+            }
+
+            if(p1.player_hp <= 0)
+            {
+                storeGames.store.Add(vectors);
+            }
+
+            if(p2.player_hp >= 0)
+            {
+                storeGames.store.Add(vectors);
+            }
         }    
     }
 }

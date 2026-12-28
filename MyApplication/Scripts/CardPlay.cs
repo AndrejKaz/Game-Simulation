@@ -20,7 +20,6 @@ public class CardPlay()
         //Build the tree and search it once
         Node root = new Node(null, null, 0);
         root.CreateNodes(player);
-        Console.WriteLine(root);
 
         //Search fot the "optimal" card 
         chosen_card = alphaBeta.search(root, float.MinValue, player, opponent);
@@ -43,7 +42,6 @@ public class CardPlay()
         CardEffect(chosen_card, player, opponent);
         cardTrash.ToTrash(chosen_card); //Fix trash
         currently_played.Add(chosen_card);
-        Console.WriteLine("Current card thats being played: " + currently_played[^1]);
         hand.Remove(chosen_card);
     }
 
@@ -260,7 +258,6 @@ public class CardPlay()
                 if(count <= status_effect_count)
                 {
                     count++;
-                    Console.WriteLine("You have been marked");
                     setMarkDmg = true;
                 }
                 else
@@ -275,8 +272,6 @@ public class CardPlay()
                 //5% dmg over time
                 float bleed_dmg = player.player_hp / 20;
 
-                Console.WriteLine("YOU ARE BLEEDING");
-                
                 //Over the next 5 turns bleed the player that has "Bleed" on them
                 if(count <= status_effect_count)
                 {
@@ -305,7 +300,6 @@ public class CardPlay()
         {
             if(card.card_effect == "Cleanse" && player.player_mana >= card.card_cost)
             {
-                Console.WriteLine("I AM CLENSED");
                 return card;
             }
         }

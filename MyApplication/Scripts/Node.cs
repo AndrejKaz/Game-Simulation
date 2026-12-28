@@ -81,9 +81,6 @@ public class Node
                 Node child = new Node(this, card, 0);
                 Children.Add(child);
 
-                Console.WriteLine("Card that is played: " + card);
-                Console.WriteLine("CHILD COUNT: " + Children.Count);
-
                 //play a card
                 int i = player.my_hand.IndexOf(card);
                 player.my_hand.RemoveAt(i);
