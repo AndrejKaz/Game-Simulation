@@ -1,114 +1,60 @@
 using System.Formats.Tar;
 using System.Linq;
 using System.Reflection.Metadata.Ecma335;
+using System.Security.Cryptography;
 
 public class CardPlay()
 {   
-    /*
-        Stun card eff
-    */
+    //FIX CARD EFFECTS
 
+    public AlphaBeta alphaBeta = new AlphaBeta();
     public CardTrash cardTrash = new CardTrash();
     public List<Card> currently_played = new List<Card>();
-    List<float> storedValue = new List<float>();
-    private int card_val = 0; //Value for a single card
-    private float total_val = 0; //Total card value
-    private float max_val = 0; //Max card value
-    private bool canBePlayed = false;
-    private int index = 0;
     private bool setMarkDmg = false;
     private int count = 0;
     private Card? chosen_card;
     private Card? lethal_card;
-    private bool lethalPlay = false;
 
     //Play cards based on rules
     public void PlayCard(List<Card> hand, Player player, Player opponent)
     {
-        //Clear every time
-        storedValue.Clear();
-        canBePlayed = false;
-        chosen_card = null;     
-        lethal_card = null;       
-        lethalPlay = false;       
-        max_val = 0f;
+        lethal_card = null;
 
-        //We calculate the "optimal" card to be played from those in our hand
-        foreach(Card card in hand)
-        {
-            //Calculate optimal play and save it
-            OptimalCard(card, player);
+        //Build the tree and search it once
+        Node root = new Node(null, null, 0);
+        root.CreateNodes(player);
+        Console.WriteLine(root);
 
-            //Lethal check
-            if(card.card_damage >= opponent.player_hp && player.player_mana >= card.card_cost)
-            {
-                lethalPlay = true;
-                lethal_card = card;
-            }
-        }
+        //Search fot the "optimal" card 
+        chosen_card = alphaBeta.search(root, float.MinValue, player, opponent);
 
-        //Update the card val -> This works
-        if(storedValue.Count == hand.Count)
-        {   
-            if(hand.Count == 0)
-            {
-                return;
-            }
-            else
-            {
-                //Default card which is the most "optimal" to play
-                max_val = storedValue.Max();
-                index = storedValue.IndexOf(max_val);
-                chosen_card = hand[index];
-                canBePlayed = true; 
+        //Lethal check and clense check
+        // foreach(Card card in player.my_hand)
+        // {
+        //     if(card.card_damage >= opponent.player_hp)
+        //     {
+        //         chosen_card = card;
+        //     }
 
-                //Clense condition first
-                if(player.status_effect == "Mark" || player.status_effect == "Bleed")
-                {
-                    Card? cleanse = CleanseEffect(player);
-                    if(cleanse != null)
-                    {
-                        Console.WriteLine("I AM CLEANSED");
-                        chosen_card = cleanse;
-                    }
-                }
+        //     if(player.status_effect == "Mark" || player.status_effect == "Bleed")
+        //     {
+        //         chosen_card = CleanseEffect(player);
+        //     }
+        // }
 
-                //Lethal check
-                if(lethal_card != null && lethalPlay)
-                {
-                    Console.WriteLine("YOURE DEAD");
-                    chosen_card = lethal_card;
-                }
-                
-            }
-        }
+        //Clense condition
 
-        // -> Then play that card, add it to trash and remove it from hand
-        if(player.player_mana >= chosen_card.card_cost)
-        {
-            if (canBePlayed)
-            {        
-                //Update player mana
-
-                CardEffect(chosen_card, player, opponent);
-
-                //Send to trash
-                cardTrash.ToTrash(chosen_card);
-
-                //This cards was played this turn -> When the turn gets passed this is empty
-                currently_played.Add(chosen_card);
-                Console.WriteLine("Current card thats being played: " + currently_played[^1]);
-
-                //Remove selected card from hand 
-                hand.Remove(chosen_card); 
-            }
-            else return;
-        }
+        player.player_mana -= chosen_card.card_cost;
+        CardEffect(chosen_card, player, opponent);
+        cardTrash.ToTrash(chosen_card); //Fix trash
+        currently_played.Add(chosen_card);
+        Console.WriteLine("Current card thats being played: " + currently_played[^1]);
+        hand.Remove(chosen_card);
     }
 
     //GAMEPLAY CONDITIONS WHEN YOU PLAY A CARD
     //Son... Just go with plain numbers now to see if it works tweak it later for effects
-    public void CardEffect(Card card, Player player, Player opponent) //To which player is this card effect targeted to, but chaos breaks this
+    private void CardEffect(Card card, Player player, Player opponent) //To which player is this card effect targeted to, but chaos breaks this
     {
         switch (card.card_type)
         {
@@ -140,22 +86,6 @@ public class CardPlay()
 
             default: break;
         }
-    }
-
-    //Calculate the card every time
-    private void OptimalCard(Card card, Player player)
-    {
-        if(card.card_cost > player.player_mana)
-        {
-            storedValue.Add(-1f);   
-            return;
-        }
-
-        //Calculate the value of a card !!NOT THE ACTUAL FORMULA IT NEEDS TO BE BETTER!!
-        card_val = card.card_damage + card.card_sustain + card.card_utility;
-        total_val = card_val/card.card_cost;
-        //Assign it to a total_value list where i can find the max value that satisfies mana condition
-        storedValue.Add(total_val);
     }
 
     //If the player mana is 0 then pass turn, update for all card costs if they are > than the player mana cost
@@ -230,12 +160,17 @@ public class CardPlay()
         {
             //Healing yourself
             case "Heal":
-                //DONT PLAY HEAL CARDS ON 100 HP
+                
                 player.player_hp += card.card_sustain;
                 
                 if(player.player_hp >= 100)
                 {
                     player.player_hp = 100;
+                }
+
+                if(player.player_hp > 90 && player.player_hp < 100)
+                {
+                    //Dont play heal cards
                 }
 
             break;
@@ -247,31 +182,28 @@ public class CardPlay()
 
             case "Cleanse":
                 //Clense the player if it has s.e. from the following
-                if(player.status_effect == "Mark" || player.status_effect == "Bleed")
-                {
-                    player.status_effect = "None";
-                }
-                else
-                {
-                    return;
-                }
+                CleanseEffect(player);          
             break;
 
             default: break;
         }
     }
+
     private int MindType(Card card, Player player)
     {
         return player.player_mana += card.card_utility;
     }
 
-    //Needs testing
+    //Its fine now
     private void SpiritType(Card card, Player player)
     {
         for(int i = 0; i < card.card_utility; i++)
         {
+            if(player.my_deck.Count == 0) break;
+
             //Add from deck to hand
             player.my_hand.Add(player.my_deck[0]);
+
             //Remove from deck
             player.my_deck.Remove(player.my_deck[0]);
         }
@@ -279,40 +211,40 @@ public class CardPlay()
 
     private int VoidType(Card card, Player player, Player opponent)
     {
-        int stolenMana = card.card_utility;
-        
-        if(opponent.player_mana == 0)
-        {
-            stolenMana = 0;
-        }
-        else if(opponent.player_mana <= stolenMana){
-            opponent.player_mana -= stolenMana;
-            
-            //Min is 0
-            if(opponent.player_mana > 0)
-            {
-                opponent.player_mana = 0;
-            }
-        }
+        int stolenMana = Math.Max(0, Math.Min(card.card_utility, opponent.player_mana));
+        opponent.player_mana -= stolenMana;
 
         return player.player_mana += stolenMana;
     }
 
-    //LOL
+    //The effect does not trigger
     private void ChaosType(Card card, Player player, Player opponent)
     {
-        string[] parts = card.card_sub_type.Split('/');
+        string[] split = card.card_sub_type.Split('/');
 
-        foreach (string sub in parts)
+        foreach(string word in split)
         {
-            switch (sub)
+            switch(word)
             {
-                case "Fury":  FuryType(card, opponent);  break;
-                case "Calm":  CalmType(card, player);    break;
-                case "Mind":  MindType(card, player);    break;
-                case "Spirit":SpiritType(card, player);  break;
-                case "Void":  VoidType(card, player, opponent); break;
-                default: break;
+                case "Fury":
+                    FuryType(card, opponent);
+                break;
+
+                case "Calm":
+                    CalmType(card, player);
+                break;
+
+                case "Mind":
+                    MindType(card, player);
+                break;
+
+                case "Void":
+                    VoidType(card, player, opponent);
+                break;
+
+                case "Spirit":
+                    SpiritType(card, player);
+                break;
             }
         }
     }
@@ -364,7 +296,7 @@ public class CardPlay()
 
     }
 
-    //Cleanse condition play
+    //Cleanse condition play give
     private Card CleanseEffect(Player player)
     {
         foreach(Card card in player.my_hand)

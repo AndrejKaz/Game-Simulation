@@ -1,17 +1,14 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Linq.Expressions;
 
 //NEED TO FIX:
 /*
-    Mana counter -> When turn gets passed total mana resets
-    Playing of cards
-        Their effects -> Mostly done
-        Vectors
-        Randomisation for first 10% games
-        Special conditions -> Mostly done
-        SONION :)
-        MANA GEN AND TURN COUNTER PROBLEM
+    Math around the cards,
+    Trash shuffle -> ADD 2 diff trashes
+    Stun mechanic
+    Simulate 10000
 */
 
 public class Game()
@@ -19,12 +16,11 @@ public class Game()
     //Var
     private bool isPlaying = true;
     private static int maxMana = 10;
+    private static int maxHand = 7;
     public int currentMana = 0;
     public int turnCounter = 1;
-    private int maxTurns = 30;
     private bool drawForTurn = false;
     private bool manaGenerated = false;
-
     //Reference
     CardPlay actions = new CardPlay();
   
@@ -37,20 +33,37 @@ public class Game()
         return coin_flip;
     }    
 
-    //End game after 30 turns in total
-    private bool EndGame()
+    //If hand size > 7 cards trash lowest val
+    private void TrashHand(Player player, Player opponent)
     {
-        if(turnCounter == maxTurns)
-        {
-            isPlaying = false;
-        }
+        Node root = new Node(null, null, 0);
 
-        return isPlaying;
+        while (player.my_hand.Count > maxHand)
+        {
+            int index = 0;
+            float value = float.MaxValue;
+
+            for (int i = 0; i < player.my_hand.Count; i++)
+            {
+                
+                player.my_hand.RemoveAt(i);
+                float current = root.NodeValue(player, opponent);
+
+                if (current > value)
+                {
+                    value = current;
+                    index = i;
+                }
+            }
+            player.my_hand.RemoveAt(index);
+        }
     }
-    
+
     //Draw for turn -> Can use for spirit draw
     public void DrawCards(Player player)
     {
+        if(player.my_deck.Count == 0) return;
+
         player.my_hand.Add(player.my_deck[0]);
         player.my_deck.Remove(player.my_deck[0]);
     }
@@ -67,15 +80,14 @@ public class Game()
     //Mana generation for each turn !NEEDS UPDATE!
     private int ManaGeneration(Player player)
     {
-        currentMana = player.player_mana + 1;
+        player.player_mana += 1;
 
-        if(currentMana > maxMana)
+        if(player.player_mana == maxMana)
         {
-            currentMana = maxMana;
+            player.player_mana = maxMana;
         }
 
-        player.player_mana = currentMana;
-        return currentMana;
+        return player.player_mana;
     }
 
     public void PlayGame(Player p1, Player p2)
@@ -96,7 +108,7 @@ public class Game()
             p1.player_mana = 1;
         }
 
-        // //Check the cards in hand at the start
+        //Check the cards in hand at the start
         Console.WriteLine("!====PLAYERRRR====!");
         foreach(Card card in p1.my_hand)
                 {
@@ -139,6 +151,11 @@ public class Game()
 
                 Console.WriteLine("CURRENT PLAYER 1 MANA: " + p1.player_mana);
 
+                if(p1.my_deck.Count == 0)
+                {
+                    drawForTurn = false;
+                }
+
                 if (drawForTurn)
                 {
                     DrawCards(p1);
@@ -158,6 +175,7 @@ public class Game()
                     Console.WriteLine("TURN COUNTER BEFORE PASS: " + turnCounter);
                     turnCounter++;
                     Console.WriteLine("TURN COUNTER AFTER PASS: " + turnCounter);
+                    TrashHand(p1, p2);
                     Console.WriteLine("NUM OF CARDS IN HAND: " + p1.my_hand.Count);
                     p1.p_player_hp = p1.player_hp;
                     p2.my_turn = true;
@@ -174,6 +192,11 @@ public class Game()
                 }
 
                 Console.WriteLine("CURRENT PLAYER 2 MANA: " + p2.player_mana);
+
+                if(p2.my_deck.Count == 0)
+                {
+                    drawForTurn = false;
+                }
 
                 if (drawForTurn)
                 {
@@ -194,6 +217,7 @@ public class Game()
                     Console.WriteLine("TURN COUNTER BEFORE PASS: " + turnCounter);
                     turnCounter++;
                     Console.WriteLine("TURN COUNTER AFTER PASS: " + turnCounter);
+                    TrashHand(p2, p1);
                     Console.WriteLine("NUM OF CARDS IN HAND: " + p2.my_hand.Count);
                     p2.p_player_hp = p2.player_hp;
                     p1.my_turn = true;
@@ -201,8 +225,9 @@ public class Game()
             }
             
             //End game conditions
-            EndGame();
+            Console.WriteLine("PLAYER 1 DECK SIZE: " + p1.my_deck.Count);
             Console.WriteLine("PLAYE 1 HP: " + p1.player_hp);
+            Console.WriteLine("PLAYER 2 DECK SIZE: " + p2.my_deck.Count);
             Console.WriteLine("PLAYE 2 HP: " + p2.player_hp);
         }    
     }

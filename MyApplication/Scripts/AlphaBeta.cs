@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Numerics;
 
 public class AlphaBeta()
 {
@@ -68,5 +70,27 @@ public class AlphaBeta()
         }           
 
         return value;
+    }
+
+    //Search for the best value, then we need to play that card
+    public Card? search(Node node, float best, Player p1, Player p2)
+    {
+        best = float.MinValue;
+
+        Card? chosenCard = null;
+    
+        foreach(Node child in node.Children)
+        {
+            //Child val for the node that we are searching
+            float childVal = minVal(child, best, float.MaxValue, p1, p2);
+
+            if(childVal > best)
+            {
+                best = childVal;
+                chosenCard = child.chosenCard;
+            }
+        }
+        
+        return chosenCard;
     }
 }
