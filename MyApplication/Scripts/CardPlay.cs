@@ -13,13 +13,10 @@ public class CardPlay()
     private bool setMarkDmg = false;
     private int count = 0;
     private Card? chosen_card;
-    private Card? lethal_card;
 
     //Play cards based on rules
     public void PlayCard(List<Card> hand, Player player, Player opponent)
     {
-        lethal_card = null;
-
         //Build the tree and search it once
         Node root = new Node(null, null, 0);
         root.CreateNodes(player);
@@ -28,21 +25,19 @@ public class CardPlay()
         //Search fot the "optimal" card 
         chosen_card = alphaBeta.search(root, float.MinValue, player, opponent);
 
-        //Lethal check and clense check
-        // foreach(Card card in player.my_hand)
-        // {
-        //     if(card.card_damage >= opponent.player_hp)
-        //     {
-        //         chosen_card = card;
-        //     }
+        //Lethal check and clense check -> IT does not work
+        foreach(Card card in player.my_hand)
+        {
+            if(card.card_damage >= opponent.player_hp)
+            {
+                chosen_card = card;
+            }
 
-        //     if(player.status_effect == "Mark" || player.status_effect == "Bleed")
-        //     {
-        //         chosen_card = CleanseEffect(player);
-        //     }
-        // }
-
-        //Clense condition
+            if((player.status_effect == "Mark" || player.status_effect == "Bleed") && card.card_effect == "Clense")
+            {
+                chosen_card = CleanseEffect(player);
+            }
+        }
 
         player.player_mana -= chosen_card.card_cost;
         CardEffect(chosen_card, player, opponent);
@@ -52,39 +47,31 @@ public class CardPlay()
         hand.Remove(chosen_card);
     }
 
-    //GAMEPLAY CONDITIONS WHEN YOU PLAY A CARD
-    //Son... Just go with plain numbers now to see if it works tweak it later for effects
-    private void CardEffect(Card card, Player player, Player opponent) //To which player is this card effect targeted to, but chaos breaks this
+    //Fixed the gameplay of cards
+    private void CardEffect(Card card, Player player, Player opponent)
     {
         switch (card.card_type)
         {
-            //Implement status effects, if it gets too big make diff functions
             case "Fury":
-                FuryType(card, opponent);
-            break;
-
-            //Implement shield here
+                FuryType(card, opponent, card.card_effect);
+                break;
             case "Calm":
-                CalmType(card, player);
-            break;
-
+                CalmType(card, player, card.card_effect);
+                break;
             case "Mind":
-                MindType(card, player);
-            break;
-
+                MindType(card, player, card.card_effect);
+                break;
             case "Spirit":
-                SpiritType(card, player);
-            break;
-
+                SpiritType(card, player, card.card_effect);
+                break;
             case "Void":
-                VoidType(card, player, opponent);
-            break;
-
+                VoidType(card, player, opponent, card.card_effect);
+                break;
             case "Chaos":
                 ChaosType(card, player, opponent);
-            break;
-
-            default: break;
+                break;
+            default:
+                break;
         }
     }
 
@@ -101,9 +88,9 @@ public class CardPlay()
         return player.my_turn;
     }
 
-    private void FuryType(Card card, Player player)
+    private void FuryType(Card card, Player player, string effect)
     {
-        if(card.card_effect == "Damage")
+        if(effect == "Damage")
         {
             player.player_hp -= card.card_damage;
 
@@ -144,19 +131,18 @@ public class CardPlay()
                     The player that played stun gets a free turn
                 */  
 
-                // case "Stun":
-                //     //Opponent gets stunned
-                //     player.status_effect = card.card_status_effect;
-                //     StatusEffect(player, 0);
-                // break;
+                case "Stun":
+                    //Opponent gets stunned
+                    player.status_effect = card.card_status_effect;
+                    StatusEffect(player, 1);
+                break;
             }
         }
     }
 
-    private void CalmType(Card card, Player player)
-
+    private void CalmType(Card card, Player player, string effect)
     {
-        switch (card.card_effect)
+        switch (effect)
         {
             //Healing yourself
             case "Heal":
@@ -182,21 +168,27 @@ public class CardPlay()
 
             case "Cleanse":
                 //Clense the player if it has s.e. from the following
-                CleanseEffect(player);          
+                player.status_effect = "None";          
             break;
 
             default: break;
         }
     }
 
-    private int MindType(Card card, Player player)
+    private int MindType(Card card, Player player, string effect)
     {
-        return player.player_mana += card.card_utility;
+        if(effect == "Mana gain")
+        {
+            return player.player_mana += card.card_utility;
+        }
+        return player.player_mana;
     }
 
     //Its fine now
-    private void SpiritType(Card card, Player player)
+    private void SpiritType(Card card, Player player, string effect)
     {
+        if(effect != "Draw") return;
+
         for(int i = 0; i < card.card_utility; i++)
         {
             if(player.my_deck.Count == 0) break;
@@ -209,43 +201,53 @@ public class CardPlay()
         }
     }
 
-    private int VoidType(Card card, Player player, Player opponent)
+    private int VoidType(Card card, Player player, Player opponent, string effect)
     {
-        int stolenMana = Math.Max(0, Math.Min(card.card_utility, opponent.player_mana));
-        opponent.player_mana -= stolenMana;
-
-        return player.player_mana += stolenMana;
+        if(effect == "Mana steal")
+        {
+            int stolenMana = Math.Max(0, Math.Min(card.card_utility, opponent.player_mana));
+            opponent.player_mana -= stolenMana;
+            return player.player_mana += stolenMana;
+        }
+        return player.player_mana;
     }
 
     //The effect does not trigger
     private void ChaosType(Card card, Player player, Player opponent)
     {
-        string[] split = card.card_sub_type.Split('/');
+        string[] sub_type = card.card_sub_type.Split("/");
+        string[] effect = card.card_effect.Split("/");
 
-        foreach(string word in split)
+        int i = 0;
+
+        foreach(string type in sub_type)
         {
-            switch(word)
+            switch(type)
             {
                 case "Fury":
-                    FuryType(card, opponent);
+                    //Check whats the current effect
+                    if(effect[i] == "Damage") FuryType(card, opponent, effect[i]);
                 break;
 
                 case "Calm":
-                    CalmType(card, player);
+                    if(effect[i] == "Heal" || effect[i] == "Shield") CalmType(card, player, effect[i]);
+
                 break;
 
                 case "Mind":
-                    MindType(card, player);
+                    if(effect[i] == "Mana Gain") MindType(card, player, effect[i]);        
+            
                 break;
 
                 case "Void":
-                    VoidType(card, player, opponent);
+                    if(effect[i] == "Mana Steal") VoidType(card, player, opponent, effect[i]);
                 break;
 
                 case "Spirit":
-                    SpiritType(card, player);
+                    if(effect[i] == "Draw") SpiritType(card, player, effect[i]);
                 break;
             }
+            i++;
         }
     }
 
@@ -288,9 +290,9 @@ public class CardPlay()
                 }
             break;
 
-            // case "Stun":
-            //     player.my_turn = false;
-            // break;
+            case "Stun":
+                player.my_turn = false;
+            break;
             default: break;
         }
 

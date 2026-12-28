@@ -178,12 +178,25 @@
     "damage": 0,
     "sustain": 0,
     "effect": "Mana Steal",
-    "status_effect": "Mana steal",
+    "status_effect": "None",
     "prio": 1,
-    "copies": 4
+    "copies": 2
   },
   {
     "id": 15,
+    "type": "Void",
+    "sub_type": "None",
+    "cost": 1,
+    "util": 2,
+    "damage": 0,
+    "sustain": 0,
+    "effect": "Mana Steal",
+    "status_effect": "None",
+    "prio": 1,
+    "copies": 2
+  },
+  {
+    "id": 16,
     "type": "Chaos",
     "sub_type": "Fury/Calm",
     "cost": 3,
@@ -196,7 +209,7 @@
     "copies": 1
   },
   {
-    "id": 16,
+    "id": 17,
     "type": "Chaos",
     "sub_type": "Void/Calm",
     "cost": 2,
@@ -209,9 +222,9 @@
     "copies": 1
   },
   {
-    "id": 17,
+    "id": 18,
     "type": "Chaos",
-    "sub_type": "Calm/Mind",
+    "sub_type": "Mind/Calm",
     "cost": 3,
     "util": 3,
     "damage": 0,
@@ -222,7 +235,7 @@
     "copies": 1
   },
   {
-    "id": 18,
+    "id": 19,
     "type": "Chaos",
     "sub_type": "Fury/Spirit",
     "cost": 5,

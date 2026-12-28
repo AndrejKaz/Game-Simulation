@@ -10,6 +10,8 @@ class Program()
         DeckManager deckManager = new DeckManager();
         List<Card> deck1 = new List<Card>(deckManager.deck);
         List<Card> deck2 = new List<Card>(deckManager.deck);
+        List<Card> trash1 = new List<Card>();
+        List<Card> trash2 = new List<Card>();
         List<Card> hand1 = new List<Card>(deckManager.hand);
         List<Card> hand2 = new List<Card>(deckManager.hand);
 
@@ -30,9 +32,9 @@ class Program()
         hand2 = deckManager.StartingHand(deck2, hand2);
 
         //Initilize player: Name, Mana, Turn order, HP, their own deck, is it their turn?
-        Player player = new Player("Player", 0, 0, 100, "None", deck1, hand1, false);
+        Player player = new Player("Player", 0, 0, 100, "None", deck1, hand1, false, trash1);
         //Initilize enemy
-        Player enemy = new Player("Enemy", 0, 0, 100, "None", deck2, hand2, false);
+        Player enemy = new Player("Enemy", 0, 0, 100, "None", deck2, hand2, false, trash2);
 
         //Call Game class
         my_game.PlayGame(player, enemy);

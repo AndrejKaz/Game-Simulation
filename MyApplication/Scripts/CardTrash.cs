@@ -1,10 +1,9 @@
-
 public class CardTrash()
 {
-    public Stack<Card> player_trash = new Stack<Card>();
+    public List<Card> player_trash = new List<Card>();
 
     public void ToTrash(Card card)
     {
-        player_trash.Push(card);
+        player_trash.Add(card);
     }
 }

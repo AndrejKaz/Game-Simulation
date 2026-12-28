@@ -5,9 +5,9 @@ using System.Linq.Expressions;
 
 //NEED TO FIX:
 /*
-    Math around the cards,
+    Math around the cards -> Semi done
     Trash shuffle -> ADD 2 diff trashes
-    Stun mechanic
+    Stun mechanic -> This also needs to be tweaked
     Simulate 10000
 */
 
@@ -90,6 +90,18 @@ public class Game()
         return player.player_mana;
     }
 
+    private void ShuffleTrash(Player player)
+    {
+        DeckManager deckManager = new DeckManager();
+
+        if(player.my_deck.Count == 0)
+        {
+            List<Card> trashDeck = player.my_trash;
+            player.my_deck = deckManager.ShuffleDeck(trashDeck);
+            player.my_trash.Clear(); 
+        }
+    }
+
     public void PlayGame(Player p1, Player p2)
     {
         //Decide turn order and mana generation
@@ -153,7 +165,7 @@ public class Game()
 
                 if(p1.my_deck.Count == 0)
                 {
-                    drawForTurn = false;
+                    ShuffleTrash(p1);
                 }
 
                 if (drawForTurn)
@@ -195,7 +207,7 @@ public class Game()
 
                 if(p2.my_deck.Count == 0)
                 {
-                    drawForTurn = false;
+                    ShuffleTrash(p2);
                 }
 
                 if (drawForTurn)

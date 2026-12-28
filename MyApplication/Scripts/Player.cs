@@ -13,8 +13,9 @@ public class Player
     public bool my_turn { get; set; }
     public List<Card> my_deck = new List<Card>();
     public List<Card> my_hand = new List<Card>();
+    public List<Card> my_trash = new List<Card>();
 
-    public Player(String name, int mana, int turn_order, int hp, string effect, List<Card> deck, List<Card> hand, bool turn)
+    public Player(String name, int mana, int turn_order, int hp, string effect, List<Card> deck, List<Card> hand, bool turn, List<Card> trash)
     {
         player_name = name;
         player_mana = mana;
@@ -25,5 +26,6 @@ public class Player
         my_hand = hand;
         my_turn = turn;
         p_player_hp = 100; //Def val 
+        my_trash = trash;
     }
 }
