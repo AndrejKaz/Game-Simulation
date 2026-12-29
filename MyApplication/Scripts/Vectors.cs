@@ -22,10 +22,10 @@ public class Vectors
         playerHp = pHP;
         opponentHp = oHP;
         playerMana = pMana;
-        oMana = opponentMana;
+        opponentMana = oMana;
         playerHand = hand;
         playerTrash = trash;
-        currentlyPlayed = currentlyPlayed;
+        currentlyPlayed = currPlayed;
     }
 
 }

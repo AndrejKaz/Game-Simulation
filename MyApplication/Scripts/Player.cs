@@ -8,6 +8,7 @@ public class Player
     public int player_order { get; set; }
     public float player_hp { get; set; }
     public float p_player_hp { get; set; } //The preivous players hp
+    public float player_shield { get; set; }
     //If player has a status effec then they should play cleanse card.
     public string status_effect { get; set; }
     public bool my_turn { get; set; }
@@ -15,7 +16,7 @@ public class Player
     public List<Card> my_hand = new List<Card>();
     public List<Card> my_trash = new List<Card>();
 
-    public Player(String name, int mana, int turn_order, int hp, string effect, List<Card> deck, List<Card> hand, bool turn, List<Card> trash)
+    public Player(String name, int mana, int turn_order, int hp, string effect, List<Card> deck, List<Card> hand, bool turn, List<Card> trash, float shield)
     {
         player_name = name;
         player_mana = mana;
@@ -27,5 +28,6 @@ public class Player
         my_turn = turn;
         p_player_hp = 100; //Def val 
         my_trash = trash;
+        player_shield = shield;
     }
 }

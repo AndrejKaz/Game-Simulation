@@ -72,18 +72,22 @@ public class Node
     }
     
     //Make the tree
-    public void CreateNodes(Player player)
+    public void CreateNodes(Player p1, Player p2)
+    {
+        float best = 0f;
+
+        foreach(Card card in p1.my_hand)
         {
-            foreach(Card card in player.my_hand.ToList())
+            if(card.card_cost > p1.player_mana) continue;
+
+            best = (CalcHP(p1) - CalcHP(p2)) + (HandVal(p1) - HandVal(p2)) + (CalcMana(p1) - CalcMana(p2));
+
+            if(p2.player_hp <= 0)
             {
-                if(card.card_cost > player.player_mana) continue;
-
-                Node child = new Node(this, card, 0);
-                Children.Add(child);
-
-                //play a card
-                int i = player.my_hand.IndexOf(card);
-                player.my_hand.RemoveAt(i);
+                best += 100000;
             }
+            
+            Children.Add(new Node(this, card, best));
         }
+    }
 }

@@ -21,13 +21,13 @@ public class Game()
     public int turnCounter = 1;
     private bool drawForTurn = false;
     private bool manaGenerated = false;
-    private int maxTurns = 200;
+    private int maxTurns = 200; //100 max turns
 
     //Reference
     CardPlay actions = new CardPlay();
     //player hp, opponent hp, player mana, opponent mana, max mana, player hand, player trash, currently played cards
     Vectors vectors = new Vectors(0, 0, 0, 0, 0, null, null, null);
-    StoreGames storeGames = new StoreGames();
+    public StoreGames storeGames = new StoreGames();
 
     private bool EndGame()
     {
@@ -36,6 +36,11 @@ public class Game()
             isPlaying = false;
         }
         
+        if(isPlaying == false)
+        {
+            storeGames.store.Add(vectors);
+        }
+
         return isPlaying;
     }
 
@@ -51,26 +56,11 @@ public class Game()
     //If hand size > 7 cards trash lowest val
     private void TrashHand(Player player, Player opponent)
     {
-        Node root = new Node(null, null, 0);
-
-        while (player.my_hand.Count > maxHand)
+        while(player.my_hand.Count > maxHand)
         {
-            int index = 0;
-            float value = float.MaxValue;
-
-            for (int i = 0; i < player.my_hand.Count; i++)
-            {
-                
-                player.my_hand.RemoveAt(i);
-                float current = root.NodeValue(player, opponent);
-
-                if (current > value)
-                {
-                    value = current;
-                    index = i;
-                }
-            }
-            player.my_hand.RemoveAt(index);
+            Card worst = player.my_hand.MinBy(c => c.card_damage + c.card_sustain + c.card_utility)!;
+            player.my_hand.Remove(worst);
+            player.my_trash.Add(worst);
         }
     }
 
@@ -105,19 +95,21 @@ public class Game()
         return player.player_mana;
     }
 
-    private void ShuffleTrash(Player player)
+    private void StoreVectors(Player p1, Player p2, StoreGames storeGames)
     {
-        DeckManager deckManager = new DeckManager();
-
-        if(player.my_deck.Count == 0)
-        {
-            List<Card> trashDeck = player.my_trash;
-            player.my_deck = deckManager.ShuffleDeck(trashDeck);
-            player.my_trash.Clear(); 
-        }
+        storeGames.store.Add(new Vectors(p1.player_hp, p2.player_hp, p1.player_mana, p2.player_mana, maxMana, new List<Card>(p1.my_hand), new List<Card>(p1.my_trash), new List<Card>(actions.currently_played)));
     }
 
-    public void PlayGame(Player p1, Player p2)
+    private void ShuffleTrash(Player player)
+    {
+        if(player.my_deck.Count > 0) return;
+
+        DeckManager deckManager = new DeckManager();
+        player.my_deck = deckManager.ShuffleDeck(new List<Card>(player.my_trash));
+        player.my_trash.Clear();
+    }
+
+    public void PlayGame(Player p1, Player p2, StoreGames storeGames)
     {
         //Decide turn order and mana generation
         p1.player_order = TurnOrder();
@@ -232,22 +224,8 @@ public class Game()
                     p1.my_turn = true;
                 }
             }
-
-            //End game conditions (extreme case)
-            if (EndGame())
-            {
-                storeGames.store.Add(vectors);
-            }
-
-            if(p1.player_hp <= 0)
-            {
-                storeGames.store.Add(vectors);
-            }
-
-            if(p2.player_hp >= 0)
-            {
-                storeGames.store.Add(vectors);
-            }
+            EndGame();
         }    
+        StoreVectors(p1, p2, storeGames);
     }
 }

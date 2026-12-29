@@ -8,7 +8,6 @@ public class CardPlay()
     //FIX CARD EFFECTS
 
     public AlphaBeta alphaBeta = new AlphaBeta();
-    public CardTrash cardTrash = new CardTrash();
     public List<Card> currently_played = new List<Card>();
     private bool setMarkDmg = false;
     private int count = 0;
@@ -19,7 +18,7 @@ public class CardPlay()
     {
         //Build the tree and search it once
         Node root = new Node(null, null, 0);
-        root.CreateNodes(player);
+        root.CreateNodes(player, opponent);
 
         //Search fot the "optimal" card 
         chosen_card = alphaBeta.search(root, float.MinValue, player, opponent);
@@ -27,7 +26,7 @@ public class CardPlay()
         //Lethal check and clense check -> IT does not work
         foreach(Card card in player.my_hand)
         {
-            if(card.card_damage >= opponent.player_hp)
+            if(card.card_damage >= opponent.player_hp && card.card_cost <= player.player_mana)
             {
                 chosen_card = card;
             }
@@ -40,7 +39,7 @@ public class CardPlay()
 
         player.player_mana -= chosen_card.card_cost;
         CardEffect(chosen_card, player, opponent);
-        cardTrash.ToTrash(chosen_card); //Fix trash
+        player.my_trash.Add(chosen_card);
         currently_played.Add(chosen_card);
         hand.Remove(chosen_card);
     }
@@ -87,10 +86,21 @@ public class CardPlay()
     }
 
     private void FuryType(Card card, Player player, string effect)
-    {
+    {   
+        float totHp = 0f;
+
         if(effect == "Damage")
         {
-            player.player_hp -= card.card_damage;
+            if(player.player_shield >= 0)
+            {
+                totHp = player.player_hp + player.player_shield;
+                totHp -= card.card_damage;
+            }
+            else
+            {
+                player.player_hp -= card.card_damage;
+            }
+
 
             if (setMarkDmg)
             {
@@ -161,7 +171,7 @@ public class CardPlay()
 
             //Needs fixing fir 5% opponent dmg, but ig ill need to add shield var to player, and i cant be bothered rn lol
             case "Shield":
-                player.player_hp += card.card_sustain;
+                player.player_shield += card.card_sustain;
             break; 
 
             case "Cleanse":
