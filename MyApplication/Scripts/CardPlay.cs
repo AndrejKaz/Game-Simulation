@@ -16,6 +16,8 @@ public class CardPlay()
     //Play cards based on rules
     public void PlayCard(List<Card> hand, Player player, Player opponent)
     {
+        currently_played.Clear();
+
         //Build the tree and search it once
         Node root = new Node(null, null, 0);
         root.CreateNodes(player, opponent);
@@ -24,20 +26,28 @@ public class CardPlay()
         chosen_card = alphaBeta.search(root, float.MinValue, player, opponent);
 
         //Lethal check and clense check -> IT does not work
-        foreach(Card card in player.my_hand)
+        foreach (Card card in player.my_hand)
         {
-            if(card.card_damage >= opponent.player_hp && card.card_cost <= player.player_mana)
+            if (card.card_damage >= opponent.player_hp && card.card_cost <= player.player_mana)
             {
                 chosen_card = card;
             }
+        }
 
-            if((player.status_effect == "Mark" || player.status_effect == "Bleed") && card.card_effect == "Clense")
-            {
-                chosen_card = CleanseEffect(player);
-            }
+        if (player.status_effect == "Mark" || player.status_effect == "Bleed")
+        {
+            chosen_card = CleanseEffect(player) ?? chosen_card;
+        }
+
+        //Bad cards
+        if (chosen_card == null || chosen_card.card_cost > player.player_mana || !hand.Contains(chosen_card))
+        {
+            chosen_card = hand.First(c => c.card_cost <= player.player_mana);
         }
 
         player.player_mana -= chosen_card.card_cost;
+
+
         CardEffect(chosen_card, player, opponent);
         player.my_trash.Add(chosen_card);
         currently_played.Add(chosen_card);
@@ -87,26 +97,12 @@ public class CardPlay()
 
     private void FuryType(Card card, Player player, string effect)
     {   
-        float totHp = 0f;
-
         if(effect == "Damage")
-        {
-            if(player.player_shield >= 0)
-            {
-                totHp = player.player_hp + player.player_shield;
-                totHp -= card.card_damage;
-            }
-            else
-            {
-                player.player_hp -= card.card_damage;
-            }
-
-
-            if (setMarkDmg)
-            {
-                //Additional dmg
-                player.player_hp -= card.card_damage;
-            }
+        { 
+            float dmg = setMarkDmg ? card.card_damage * 2 : card.card_damage;
+            float absorbed = Math.Min(player.player_shield, dmg);
+            player.player_shield -= absorbed;
+            player.player_hp -= dmg - absorbed;
             
             //These are the effects that are applied when the card is being played
             //Later i need to check whihc status effects effect the player
@@ -185,7 +181,7 @@ public class CardPlay()
 
     private int MindType(Card card, Player player, string effect)
     {
-        if(effect == "Mana gain")
+        if(effect == "Mana Gain")
         {
             return player.player_mana += card.card_utility;
         }
@@ -211,7 +207,7 @@ public class CardPlay()
 
     private int VoidType(Card card, Player player, Player opponent, string effect)
     {
-        if(effect == "Mana steal")
+        if(effect == "Mana Steal")
         {
             int stolenMana = Math.Max(0, Math.Min(card.card_utility, opponent.player_mana));
             opponent.player_mana -= stolenMana;

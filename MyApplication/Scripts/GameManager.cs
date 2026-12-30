@@ -98,13 +98,25 @@ public class GameManager
         Console.WriteLine("NUM OF ENEMEY WINS: " + enemyWins);
         Console.WriteLine("NUM OF DRAWS: " + draw);
     
-        string json = JsonSerializer.Serialize(storeGames.store, options);
-        File.WriteAllText("vectors.json", json);
+        // string json = JsonSerializer.Serialize(storeGames.store, options);
+        // File.WriteAllText("vectors.json", json);
 
         Console.WriteLine("Simulated games with vectors!!!");
         Console.WriteLine("Num of vectors stored: " + storeGames.store.Count);
 
-         Console.WriteLine("Saved to " + Path.GetFullPath("vectors.json"));
-
+        File.WriteAllLines("vectors.csv", storeGames.store.Select(v => JsonSerializer.Serialize(new
+        {
+            v.gameId,
+            v.playerHp,
+            v.opponentHp,
+            v.playerMana,
+            v.opponentMana,
+            v.maxMana,
+            hand = v.playerHand.Select(c => c.card_id),
+            trash = v.playerTrash.Select(c => c.card_id),
+            played = v.currentlyPlayed.Select(c => c.card_id),
+            opphand = v.opponentHand.Select(c => c.card_id),
+            opptrash = v.opponentTrash.Select(c => c.card_id),
+        })));
     }
 }

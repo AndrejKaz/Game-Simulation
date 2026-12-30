@@ -9,23 +9,25 @@ public class Vectors
     public int maxMana { get; set; } //That was achieved this turn
     public List<Card> playerHand { get; set; }
     public List<Card> playerTrash { get; set; }
+    public List<Card> opponentHand { get; set; }
+    public List<Card> opponentTrash { get; set; }
     public List<Card> currentlyPlayed { get; set; }
+    public int gameId { get; set; }
 
     //Storage for vectors
-    public List<Vectors> myVector { get; } = new List<Vectors>();
-    
-    //After each turn update vectors, when game ends store them in something else, thats the output
-
     //Store vector info after every card that has been played
-    public Vectors(float pHP, float oHP, int pMana, int oMana, int totMana, List<Card> hand, List<Card> trash, List<Card> currPlayed)
+    public Vectors(float pHP, float oHP, int pMana, int oMana, int totMana, List<Card> hand, List<Card> trash, List<Card> ohand, List<Card> otrash, List<Card> currPlayed, int id)
     {
         playerHp = pHP;
         opponentHp = oHP;
         playerMana = pMana;
         opponentMana = oMana;
+        maxMana = totMana;
         playerHand = hand;
         playerTrash = trash;
+        opponentHand = ohand;
+        opponentTrash = otrash;
         currentlyPlayed = currPlayed;
+        gameId = id;
     }
-
 }

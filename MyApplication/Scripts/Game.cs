@@ -22,11 +22,13 @@ public class Game()
     private bool drawForTurn = false;
     private bool manaGenerated = false;
     private int maxTurns = 200; //100 max turns
+    private int maxManaTurn = 0;
+    private static int gameCount = 0;
 
     //Reference
     CardPlay actions = new CardPlay();
     //player hp, opponent hp, player mana, opponent mana, max mana, player hand, player trash, currently played cards
-    Vectors vectors = new Vectors(0, 0, 0, 0, 0, null, null, null);
+    Vectors vectors = new Vectors(0, 0, 0, 0, 0, null, null, null, null, null, 0);
     public StoreGames storeGames = new StoreGames();
 
     private bool EndGame()
@@ -87,17 +89,14 @@ public class Game()
     {
         player.player_mana += 1;
 
-        if(player.player_mana == maxMana)
-        {
-            player.player_mana = maxMana;
-        }
+        player.player_mana = Math.Min(player.player_mana, maxMana);
 
         return player.player_mana;
     }
 
     private void StoreVectors(Player p1, Player p2, StoreGames storeGames)
     {
-        storeGames.store.Add(new Vectors(p1.player_hp, p2.player_hp, p1.player_mana, p2.player_mana, maxMana, new List<Card>(p1.my_hand), new List<Card>(p1.my_trash), new List<Card>(actions.currently_played)));
+        storeGames.store.Add(new Vectors(p1.player_hp, p2.player_hp, p1.player_mana, p2.player_mana, maxMana, new List<Card>(p1.my_hand), new List<Card>(p1.my_trash), new List<Card>(p2.my_hand), new List<Card>(p2.my_trash), new List<Card>(actions.currently_played), gameCount));
     }
 
     private void ShuffleTrash(Player player)
@@ -127,6 +126,7 @@ public class Game()
             p1.player_mana = 1;
         }
 
+        vectors.gameId = gameCount++;
         //Game loop
         while (isPlaying)
         {
@@ -154,15 +154,23 @@ public class Game()
                 if (actions.CheckAction(p1))
                 {
                     actions.PlayCard(p1.my_hand, p1, p2);
-                    
+
+                    StoreVectors(p1, p2, storeGames);
+
+                    maxManaTurn = Math.Max(maxManaTurn, p1.player_mana);                    
+
                     //Store vector after each card that is being played
-                    vectors.playerHp = p1.player_hp;
-                    vectors.opponentHp = p2.player_hp;
-                    vectors.playerMana = p1.player_mana;
-                    vectors.opponentMana = p2.player_mana;
-                    vectors.playerHand = p1.my_hand;
-                    vectors.playerTrash = p1.my_trash;
-                    vectors.currentlyPlayed = actions.currently_played;
+                    // vectors.gameId = gameCount;
+                    // vectors.playerHp = p1.player_hp;
+                    // vectors.opponentHp = p2.player_hp;
+                    // vectors.playerMana = p1.player_mana;
+                    // vectors.opponentMana = p2.player_mana;
+                    // vectors.maxMana = maxManaTurn;
+                    // vectors.playerHand = p1.my_hand;
+                    // vectors.playerTrash = p1.my_trash;
+                    // vectors.opponentHand = p2.my_hand;
+                    // vectors.opponentTrash = p2.my_trash;
+                    // vectors.currentlyPlayed = actions.currently_played;                    
 
                     IsDead(p2);
                 }
@@ -202,14 +210,19 @@ public class Game()
                 {
                     actions.PlayCard(p2.my_hand, p2, p1);
                     
+                    StoreVectors(p1, p2, storeGames);
+
                     //Store vector val
-                    vectors.playerHp = p1.player_hp;
-                    vectors.opponentHp = p2.player_hp;
-                    vectors.playerMana = p1.player_mana;
-                    vectors.opponentMana = p2.player_mana;
-                    vectors.playerHand = p1.my_hand;
-                    vectors.playerTrash = p1.my_trash;
-                    vectors.currentlyPlayed = actions.currently_played;
+                    // vectors.playerHp = p1.player_hp;
+                    // vectors.opponentHp = p2.player_hp;
+                    // vectors.playerMana = p1.player_mana;
+                    // vectors.opponentMana = p2.player_mana;
+                    // vectors.maxMana = maxManaTurn;
+                    // vectors.playerHand = p1.my_hand;
+                    // vectors.playerTrash = p1.my_trash;
+                    // vectors.opponentHand = p2.my_hand;
+                    // vectors.opponentTrash = p2.my_trash;
+                    // vectors.currentlyPlayed = actions.currently_played;
 
                     IsDead(p1);
                 }
